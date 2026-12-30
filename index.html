@@ -66,13 +66,15 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <div id="inside" class="card" hidden></div>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
 <div id="status" class="m">進行方向の右側がE席、左側がA席です。</div>
+<div class="row"><select id="myseat" aria-label="座っている席"><option value="">席を選ぶ</option><option value="A">A席（左の窓側）</option><option value="B">B席</option><option value="C">C席（左の通路側）</option><option value="D">D席（右の通路側）</option><option value="E">E席（右の窓側）</option></select></div>
+<div id="train" class="m"></div>
 <div id="demoBox" class="card" hidden><input id="pos" type="range" min="0" max="1000" value="0" aria-label="体験する位置"><div class="row"><button id="play">⏸ 一時停止</button></div></div>
 <div id="now" class="card" hidden></div>
 <h2>これから見えるもの</h2><ul id="next"></ul>
 <div id="route" aria-hidden="true"><div id="done"></div><div id="dot" style="left:0"></div><span style="left:0">名古屋</span><span style="left:24%;transform:translateX(-50%)">新大阪</span><span style="left:67%;transform:translateX(-50%)">広島</span><span style="right:0">博多</span></div>
 <h2>車内の楽しみ</h2>
 <p class="m">トンネルや日没後は、小ネタが上に自動で出ます。</p>
-<div class="row"><button id="dark">暗くなった（車内を見る）</button><select id="car" aria-label="車両"><option value="">車両：わからない</option><option value="S">N700S</option><option value="A">N700A</option></select></div>
+<div class="row"><button id="dark">暗くなった（車内を見る）</button><select id="car" aria-label="車両"><option value="">車両形式（任意）</option><option value="S">N700S</option><option value="A">N700A</option></select></div>
 <details class="card"><summary>全部の見どころ</summary><div id="list"></div></details>
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
 <p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>

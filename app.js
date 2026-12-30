@@ -1,4 +1,4 @@
-const VER="2026.12.30.8";
+const VER="2026.12.30.9";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -59,7 +59,7 @@ function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=
  $("cap").innerHTML=p?credit(p):s?"イラストはイメージです":"";
  if(p)$("win").firstChild.onerror=()=>{$("win").innerHTML=scene(k);$("hero").classList.remove("photo");$("cap").textContent="写真を読み込めないため、イラストを表示しています"};document.body.classList.toggle("tun",k==="tunnel");
  $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";
- $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=s.s==="A"?"左の窓（A席側）":s.s==="E"?"右の窓（E席側）":s.s==="T"?"トンネル":"この辺りの話"}}
+ $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s)}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
 function render(km,speed,note,why){
@@ -89,8 +89,25 @@ function render(km,speed,note,why){
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
 const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
+// 席は自分で入力。列車は停車・通過した駅から推定する
+let myseat="";try{myseat=localStorage.getItem("seat")||""}catch(e){}
+$("myseat").value=myseat;
+$("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
+function sideText(s){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return "この辺りの話";const w=s==="A"?"左の窓":"右の窓";
+ if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
+ return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}
+const stopped=new Set(),passed=new Set();
+function trainGuess(){
+ const minor=[...stopped].filter(n=>!STOPS.includes(n)&&n!=="名古屋");
+ if(passed.size)return minor.length?"ひかり・さくら系（推定）":"のぞみ・みずほ系（推定）";
+ return minor.length?"こだま系（推定）":"判定中（駅を通ると分かります）"}
+function detect(km,speed){const s=ST.find(s=>Math.abs(s.km-km)<0.5);if(!s)return;
+ if(speed<30){stopped.add(s.name);passed.delete(s.name)}else if(speed>150&&!stopped.has(s.name))passed.add(s.name);
+ $("train").textContent="列車："+trainGuess()}
+function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSで開始すると推定します"}
+resetTrain();
 function clearView(){shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
-function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
+function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
  timer=setInterval(()=>{if(playing){dkm=Math.min(END,dkm+270/3600*10*0.5);$("pos").value=dkm/END*1000}render(dkm,270,"体験中（10倍速）")},500)};
@@ -102,7 +119,7 @@ $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
  watch=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>2000)return;const r=project([p.coords.latitude,p.coords.longitude]);
   if(r.off>5){fix=null;clearView();$("status").textContent=`路線から約${Math.round(r.off)}km離れています（体験モードをお試しください）`;return}
   const now=Date.now();let v=p.coords.speed!=null?p.coords.speed*3.6:(fix?(r.km-fix.km)/((now-fix.t)/3600000):0);
-  fix={lat:p.coords.latitude,lon:p.coords.longitude,km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
+  detect(r.km,v);$("train").textContent="列車："+trainGuess();fix={lat:p.coords.latitude,lon:p.coords.longitude,km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
   e=>{$("status").textContent=e.code===1?"位置情報が許可されていません。端末の設定で許可してください":"GPSを受信できません"},{enableHighAccuracy:true,maximumAge:1000});
  timer=setInterval(()=>{if(!fix)return;const age=(Date.now()-fix.t)/1000;
   // トンネル中は直前の速度で推定（のぞみの停車駅より先へは進めない。通過駅では止めない）
