@@ -64,6 +64,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 #mini{right:auto;left:8px}header{flex-direction:row-reverse}
 #side,#hero.photo #side{left:auto;right:14px;top:14px}
 #hero:not(.photo) #title{top:66px;max-height:230px}#hero:not(.photo) #title.long{top:150px;left:18px;max-height:none}
+.nippo #dark,.nippo #car,.nippo #myseat,.nippo #train,.nippo #inlist,.nippo label:has(#famous),.nippo label:has(#myseat),.nippo label:has(#car){display:none!important}
 </style></head><body>
 <header><h1>車窓ガイド</h1><span>名古屋 → 博多（試作）</span></header>
 <div id="newver" class="card" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
@@ -78,6 +79,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <div id="inside" class="card" hidden></div>
 <div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
 <div id="mapbox" class="card" hidden><div id="maptext"></div></div>
+<div class="row"><button id="l_shin">新幹線 名古屋→博多</button><button id="l_nippo">日豊本線 小倉→行橋</button></div>
 <div class="row main"><button id="gps">GPSの現在地で案内</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
 <div class="row"><button id="saw" hidden>👀 いま見えた！（ズレを記録）</button></div>
 <div id="sawbox" class="m" hidden><span id="sawn"></span> <button id="sawcopy">記録をコピー</button></div>
@@ -96,4 +98,5 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
 <p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
 </main>
-<script src="leaflet.js"></script><script src="data.js?v=2026.12.30.24"></script><script src="app.js?v=2026.12.30.24"></script></body></html>
+<script src="leaflet.js"></script><script src="data.js?v=2026.12.30.25"></script><script src="nippo.js?v=2026.12.30.25"></script>
+<script src="app.js?v=2026.12.30.25"></script></body></html>

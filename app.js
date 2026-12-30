@@ -1,4 +1,4 @@
-const VER="2026.12.30.24";
+const VER="2026.12.30.25";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -7,7 +7,7 @@ const END=cum[cum.length-1];
 function project(p){const q=xy(p);let best={off:1e9,km:0};for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],dx=b[0]-a[0],dy=b[1]-a[1];let t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));const off=Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy);if(off<best.off)best={off,km:cum[i-1]+t*(cum[i]-cum[i-1])}}return best}
 SPOTS.forEach(s=>{s.km=project(s.p).km;s.end=s.e?project(s.e).km:s.km+1.5});SPOTS.sort((a,b)=>a.km-b.km);
 const ST=STATIONS.map(s=>({name:s[0],food:s[3],km:project([s[1],s[2]]).km}));
-const SIDE={E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"ご当地の豆知識"};
+const SIDE=LINE==="nippo"?{E:"右の窓",A:"左の窓","":"豆知識"}:{E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"ご当地の豆知識"};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const credit=p=>`撮影：${p[4]}　<a href="${p[1]}" target="_blank" rel="noopener">${esc(p[2])} / ${p[3]}</a>`;
 const photo=s=>{const p=PHOTOS[s.t];return p?`<figure><img src="${p[0]}" crossorigin="anonymous" loading="lazy" alt="${esc(s.t)}の写真" onerror="this.parentNode.hidden=true"><figcaption><b>どう見える？</b> ${esc(p[5])}<span>${credit(p)}</span></figcaption></figure>`:""};
@@ -16,7 +16,7 @@ let voice=false,spoken=new Set(),shown="";
 function say(t){if(!voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
 let car="",ii=0,manual=false,auto="",closed=false,lastDark=0,itimer;
 // 暗くなる場面を自動で判断（画面の明るさはWebアプリから読めないので、位置と時刻から）
-function setDark(why){const now=Date.now();if(why)lastDark=now;else if(auto&&now-lastDark<10000)return; // 短い切れ目では閉じない
+function setDark(why){if(LINE==="nippo")return;const now=Date.now();if(why)lastDark=now;else if(auto&&now-lastDark<10000)return; // 短い切れ目では閉じない
  if(!why)closed=false;if(why!==auto){auto=why;showInside()}}
 // 太陽の高さ（度）。マイナス4度より下なら窓の外は暗い
 function sunAlt(d,lat,lon){const r=Math.PI/180,n=d/86400000-10957.5,L=(280.46+.9856474*n)%360,g=(357.528+.9856003*n)*r,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),h=((18.697374558+24.06570982441908*n)*15+lon)*r-ra;return Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(h))/r}
@@ -69,6 +69,8 @@ const OBJ={"山の頂上の岐阜城":[35.4339,136.7822],"山の上の丸い展�
 const at=km=>{let i=1;while(i<ROUTE.length-1&&cum[i]<km)i++;const t=Math.max(0,Math.min(1,(km-cum[i-1])/(cum[i]-cum[i-1])));return [0,1].map(k=>ROUTE[i-1][k]+(ROUTE[i][k]-ROUTE[i-1][k])*t)};
 let mapState=null;
 // 現在地のマーク（下りは西へ進むので左向き）
+// 在来線（日豊本線）用
+const LOCAL='<svg viewBox="0 0 64 40" width="56" height="35"><path d="M22 8L27 3L32 8M22 3H32" stroke="#14245c" stroke-width="1.8" fill="none"/><g fill="#3b4252"><circle cx="13" cy="34" r="4"/><circle cx="23" cy="34" r="4"/><circle cx="43" cy="34" r="4"/><circle cx="53" cy="34" r="4"/></g><path d="M4 9H53Q58 9 59 14L61 31Q61 33 58 33H4Q3 33 3 31V11Q3 9 4 9Z" fill="#dfe4ea" stroke="#14245c" stroke-width="2.6" stroke-linejoin="round"/><path d="M48 10.5H53Q56.5 10.5 57.5 14.5L59.5 31.5H48Z" fill="#d8232f"/><path d="M4.5 25.5H48V29H4.5Z" fill="#d8232f"/><path d="M50 14H55.5L57 22H50Z" fill="#1b2f6b"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.2"><rect x="8" y="14" width="8" height="8" rx="1"/><rect x="19" y="14" width="7" height="9" rx="1"/><rect x="29" y="14" width="7" height="9" rx="1"/><rect x="39" y="14" width="6" height="8" rx="1"/></g><circle cx="55" cy="27" r="2" fill="#ffd23f"/></svg>';
 const TRAIN='<svg viewBox="0 0 80 40" width="68" height="34"><g fill="#3b4252"><circle cx="30" cy="33" r="4"/><circle cx="42" cy="33" r="4"/><circle cx="64" cy="33" r="4"/></g><path d="M3 30C3 26 10 24 20 22C28 20 31 6 46 5L72 5Q77 5 77 11L77 29Q77 33 72 33L12 33Q3 33 3 30Z" fill="#fff" stroke="#14245c" stroke-width="3" stroke-linejoin="round"/><path d="M5 29C22 25 45 23 76 23L76 27C45 27 22 29 7 31Z" fill="#1d5fd1"/><path d="M29 16Q34 9 45 8.5L44 15Q37 18 29 16Z" fill="#1b2f6b"/><path d="M34 12.5Q37 10.5 41 10.5" stroke="#9fd4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.3"><rect x="49" y="11" width="6" height="7" rx="2"/><rect x="58" y="11" width="6" height="7" rx="2"/><rect x="67" y="11" width="6" height="7" rx="2"/></g><ellipse cx="12" cy="27" rx="3.4" ry="1.9" transform="rotate(-18 12 27)" fill="#ffd23f" stroke="#14245c" stroke-width="1"/></svg>';
 // 右上の航空写真（国土地理院）。赤丸が目印、新幹線の絵が今の位置
 let mini,mme,mobj,mline;const miniState={};
@@ -79,17 +81,17 @@ function frame(m,here,o,key,st,zoom){
  m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]),{paddingTopLeft:[38,22],paddingBottomRight:[38,30],maxZoom:16,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
 function miniUpdate(here,target,km){
  const box=$("mini");box.hidden=false;
- const o=target?OBJ[target.t]||target.p:null;
+ const o=target?OBJ[target.t]||target.o||target.p:null;
  if(!mini){mini=L.map("minimap",{zoomSnap:.25,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,attributionControl:true}).setView(here,15);
   mini.attributionControl.setPrefix(false);
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
   L.polyline(ROUTE,{color:"#fff",weight:2,opacity:.8,dashArray:"4 6"}).addTo(mini);
-  mme=L.marker(here,{icon:L.divIcon({className:"train-ico",html:TRAIN,iconSize:[68,34]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
+  mme=L.marker(here,{icon:L.divIcon({className:"train-ico",html:LINE==="nippo"?LOCAL:TRAIN,iconSize:LINE==="nippo"?[56,35]:[68,34]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
  mme.setLatLng(here);
  if(o){mobj.setLatLng(o).addTo(mini);mline.setLatLngs([here,o]).addTo(mini)}else{mobj.remove();mline.remove()}
  frame(mini,here,o,target&&target.t,miniState,13);
  const d=target?Math.max(0,target.km-km):0;
- $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"新幹線：今の位置";
+ $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"電車の絵：今の位置";
  const c=o||here;$("minig").href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0]},${c[1]}&zoom=16&basemap=satellite`}
 $("minibig").onclick=()=>{const big=$("mini").classList.toggle("big");$("minibig").textContent=big?"閉じる":"拡大";mini.invalidateSize();miniState.key=null;if(mapState)mapUpdate(...mapState)};
 function mapUpdate(km,target){
@@ -113,7 +115,7 @@ function tunnelUpdate(km,v){const i=TNL.findIndex(t=>t.end>km),t=TNL[i],box=$("t
 function render(km,speed,note,why){
  const list=famous?SPOTS:SPOTS.filter(s=>!FAMOUS.includes(s.t));
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
- const v=speed>60?speed:250;
+ const v=LINE==="nippo"?(speed>20?speed:55):(speed>60?speed:250);
  const cur=[...list].reverse().find(s=>km>=s.km&&km<=s.end);
  const ups=list.filter(s=>s.km>km);
  const target=cur||ups[0];
@@ -145,7 +147,7 @@ $("myseat").value=myseat;
 $("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
 // 左右の区別がない豆知識のうち、窓から探せるもの
 const LOOK=["木曽三川を続けて渡る","田んぼに立つ高い研究塔","加古川の鉄橋","高梁川を渡る","福山の芦田川","広島の太田川放水路","筑豊を流れる遠賀川","謎の数字「727」の看板","急に増える赤い瓦の屋根","鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
-function sideText(s,t){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
+function sideText(s,t){if(LINE==="nippo")return s==="A"?"左の窓（海側）":s==="E"?"右の窓（山側）":"豆知識";if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
  if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
  return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}
 const stopped=new Set(),passed=new Set();
@@ -162,8 +164,8 @@ function clearView(){miniState.key=null;$("mini").hidden=true;$("tunbox").hidden
 function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
- timer=setInterval(()=>{if(playing){dkm=Math.min(END,dkm+270/3600*10*0.5);$("pos").value=dkm/END*1000}render(dkm,270,"体験中（10倍速）")},500)};
-$("pos").oninput=e=>{dkm=e.target.value/1000*END;spoken.clear();render(dkm,270,"体験中")};
+ timer=setInterval(()=>{if(playing){dkm=Math.min(END,dkm+(LINE==="nippo"?60:270)/3600*10*0.5);$("pos").value=dkm/END*1000}render(dkm,LINE==="nippo"?60:270,"体験中（10倍速）")},500)};
+$("pos").oninput=e=>{dkm=e.target.value/1000*END;spoken.clear();render(dkm,LINE==="nippo"?60:270,"体験中")};
 $("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸ 一時停止":"▶ 再開"};
 $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
  if(!navigator.geolocation){$("status").textContent="この端末では位置情報が使えません";return}
@@ -191,7 +193,7 @@ $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body
 if(window.caches)caches.open("mado-img").then(async c=>{for(const p of Object.values(PHOTOS)){try{if(!await c.match(p[0]))await c.add(new Request(p[0],{mode:"cors"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="gps")awake()});
 $("ver").textContent="使用中ver "+VER;
-const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png","leaflet.js","leaflet.css"];
+const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png","leaflet.js","leaflet.css","nippo.js"];
 let latest=VER;
 async function check(byHand){try{
   const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;latest=(await r.json()).version;
@@ -214,3 +216,7 @@ check(false);document.addEventListener("visibilitychange",()=>{if(!document.hidd
 if("serviceWorker"in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 // 開いたらすぐGPSで始める（体験ボタンを押すと切り替わる）
 $("gps").onclick();
+// 路線の切り替え
+$("l_shin").classList.toggle("on",LINE==="shin");$("l_nippo").classList.toggle("on",LINE==="nippo");
+for(const k of ["shin","nippo"])$("l_"+k).onclick=()=>{location.href="./?line="+k};
+if(LINE==="nippo")document.querySelector("header span").textContent="日豊本線 小倉 → 行橋";
