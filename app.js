@@ -1,4 +1,4 @@
-const VER="2026.12.30.7";
+const VER="2026.12.30.8";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -14,13 +14,20 @@ const photo=s=>{const p=PHOTOS[s.t];return p?`<figure><img src="${p[0]}" crossor
 const body=s=>`<span class="tag">${SIDE[s.s]}</span><div class="big">${esc(s.t)}</div><div>${esc(s.b)}</div>${s.n?`<div class="note">${esc(s.n)}</div>`:""}${s.u?`<div class="m"><a href="${s.u}" target="_blank" rel="noopener">出典</a></div>`:""}`;
 let voice=false,spoken=new Set(),shown="";
 function say(t){if(!voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
-let car="",ii=0,manual=false,inT=false,itimer;
+let car="",ii=0,manual=false,auto="",closed=false,lastDark=0,itimer;
+// 暗くなる場面を自動で判断（画面の明るさはWebアプリから読めないので、位置と時刻から）
+function setDark(why){const now=Date.now();if(why)lastDark=now;else if(auto&&now-lastDark<10000)return; // 短い切れ目では閉じない
+ if(!why)closed=false;if(why!==auto){auto=why;showInside()}}
+// 太陽の高さ（度）。マイナス4度より下なら窓の外は暗い
+function sunAlt(d,lat,lon){const r=Math.PI/180,n=d/86400000-10957.5,L=(280.46+.9856474*n)%360,g=(357.528+.9856003*n)*r,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),h=((18.697374558+24.06570982441908*n)*15+lon)*r-ra;return Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(h))/r}
 const items=()=>INSIDE.filter(x=>!x.c||x.c===car);
 const inBody=x=>`${x.c?`<span class="tag">N700${x.c}</span>`:""}<div class="big">${esc(x.t)}</div><div>${esc(x.b)}</div><div class="m"><a href="${x.u}" target="_blank" rel="noopener">出典</a></div>`;
-function showInside(){const on=manual||inT,box=$("inside");if(!on){box.hidden=true;clearInterval(itimer);itimer=null;return}
- const l=items();box.hidden=false;box.innerHTML=`<div class="m">車内を見渡してみよう（${ii%l.length+1}/${l.length}）</div>${inBody(l[ii%l.length])}<div class="row"><button onclick="ii++;showInside()">次の小ネタ</button></div>`;
+function showInside(){const on=manual||(!!auto&&!closed),box=$("inside");
+ $("dark").classList.toggle("on",on);$("dark").textContent=on?"車内の小ネタを閉じる":"暗くなった（車内を見る）";if(!on){box.hidden=true;clearInterval(itimer);itimer=null;return}
+ const l=items();box.hidden=false;box.innerHTML=`<div class="m">${auto?auto+"　":""}車内を見渡してみよう（${ii%l.length+1}/${l.length}）</div>${inBody(l[ii%l.length])}<div class="row"><button onclick="ii++;showInside()">次の小ネタ</button><button onclick="closeInside()">閉じる</button></div>`;
  if(!itimer)itimer=setInterval(()=>{ii++;showInside()},30000)}
-$("dark").onclick=()=>{manual=!manual;$("dark").classList.toggle("on",manual);$("dark").textContent=manual?"明るくなった（閉じる）":"暗くなった（車内を見る）";showInside()};
+function closeInside(){manual=false;closed=true;showInside()}
+$("dark").onclick=()=>{if($("inside").hidden){manual=true;closed=false;showInside()}else closeInside()};
 $("car").onchange=e=>{car=e.target.value;ii=0;showInside()};
 $("inlist").innerHTML=INSIDE.map(x=>`<div class="card">${inBody(x)}</div>`).join("");
 const KIND={"名古屋城とビールのタンク":"tank","清洲城":"castle","彦根城":"castle","明石城の櫓":"castle","姫路城":"castle","福山城":"castle","城跡の上の駅・三原":"castle","伊吹山":"mount","山の中のトトロ岩":"mount","東寺の五重塔":"pagoda","周南コンビナート":"factory","マツダスタジアム":"stadium","阪急が先に走った新幹線の線路":"train","鳥飼車両基地":"train","福岡空港の飛行機":"plane"};
@@ -55,7 +62,7 @@ function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=
  $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=s.s==="A"?"左の窓（A席側）":s.s==="E"?"右の窓（E席側）":s.s==="T"?"トンネル":"この辺りの話"}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
-function render(km,speed,note){
+function render(km,speed,note,why){
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
  const v=speed>60?speed:250;
  const cur=[...SPOTS].reverse().find(s=>km>=s.km-0.3&&km<=s.end);
@@ -63,7 +70,7 @@ function render(km,speed,note){
  const target=cur||ups[0];
  const st=ST.find(s=>s.km>km+0.3);
  $("status").textContent=`${note}　${Math.round(speed)}km/h　${st?`次は${st.name} 約${Math.round(st.km-km)}km`:"まもなく終点"}`;
- const t=!!(cur&&cur.s==="T");if(t!==inT){inT=t;showInside()}
+ setDark(cur&&cur.s==="T"?"トンネルに入りました。":why||"");
  const sec=target&&!cur?(target.km-km)/v*3600:0,soon=!cur&&target&&sec<=180;
  const key=target?target.t+(cur?1:0):"-";
  if(key!==shown){shown=key;view(target);
@@ -82,7 +89,7 @@ function render(km,speed,note){
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
 const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
-function clearView(){shown="";inT=false;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
+function clearView(){shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
@@ -95,12 +102,13 @@ $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
  watch=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>2000)return;const r=project([p.coords.latitude,p.coords.longitude]);
   if(r.off>5){fix=null;clearView();$("status").textContent=`路線から約${Math.round(r.off)}km離れています（体験モードをお試しください）`;return}
   const now=Date.now();let v=p.coords.speed!=null?p.coords.speed*3.6:(fix?(r.km-fix.km)/((now-fix.t)/3600000):0);
-  fix={km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
+  fix={lat:p.coords.latitude,lon:p.coords.longitude,km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
   e=>{$("status").textContent=e.code===1?"位置情報が許可されていません。端末の設定で許可してください":"GPSを受信できません"},{enableHighAccuracy:true,maximumAge:1000});
  timer=setInterval(()=>{if(!fix)return;const age=(Date.now()-fix.t)/1000;
   // トンネル中は直前の速度で推定（のぞみの停車駅より先へは進めない。通過駅では止めない）
   let km=fix.km,note="GPS受信中";if(age>5){const lim=(ST.find(s=>STOPS.includes(s.name)&&s.km>fix.km+0.5)||{km:END}).km;km=Math.min(lim,fix.km+fix.v*Math.min(age,600)/3600);note="位置を推定中"}
-  render(km,fix.v,note)},1000)};
+  const why=age>8&&fix.v>60?"GPSが途切れました（トンネルかも）。":sunAlt(Date.now(),fix.lat,fix.lon)<-4?"外は暗くなりました。":"";
+  render(km,fix.v,note,why)},1000)};
 $("voice").onclick=()=>{voice=!voice;$("voice").textContent=voice?"読み上げ ON":"読み上げ OFF";$("voice").classList.toggle("on",voice);say("読み上げを始めます")};
 $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body(s)}${photo(s)}</div>`).join("");
 // 写真は先に保存しておく（圏外でも見られるように）
