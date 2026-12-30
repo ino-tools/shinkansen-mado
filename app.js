@@ -1,4 +1,4 @@
-const VER="2026.12.30.10";
+const VER="2026.12.30.11";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -62,11 +62,14 @@ function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=
  $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s,s.t)}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
+let famous=false;try{famous=localStorage.getItem("famous")==="1"}catch(e){}
+$("famous").checked=famous;$("famous").onchange=e=>{famous=e.target.checked;try{localStorage.setItem("famous",famous?"1":"0")}catch(_){}shown=""};
 function render(km,speed,note,why){
+ const list=famous?SPOTS:SPOTS.filter(s=>!FAMOUS.includes(s.t));
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
  const v=speed>60?speed:250;
- const cur=[...SPOTS].reverse().find(s=>km>=s.km-0.3&&km<=s.end);
- const ups=SPOTS.filter(s=>s.km-0.3>km);
+ const cur=[...list].reverse().find(s=>km>=s.km-0.3&&km<=s.end);
+ const ups=list.filter(s=>s.km-0.3>km);
  const target=cur||ups[0];
  const st=ST.find(s=>s.km>km+0.3);
  $("status").textContent=`${note}　${Math.round(speed)}km/h　${st?`次は${st.name} 約${Math.round(st.km-km)}km`:"まもなく終点"}`;
@@ -94,7 +97,7 @@ let myseat="";try{myseat=localStorage.getItem("seat")||""}catch(e){}
 $("myseat").value=myseat;
 $("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
 // 左右の区別がない豆知識のうち、窓から探せるもの
-const LOOK=["鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
+const LOOK=["謎の数字「727」の看板","急に増える赤い瓦の屋根","鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
 function sideText(s,t){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
  if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
  return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}

@@ -12,7 +12,7 @@ const SPOTS=[
 {p:[34.975,135.745],s:"A",t:"東寺の五重塔",b:"京都を出てすぐ左。木造の塔としては日本一の高さです。"},
 {p:[34.890,135.675],s:"",t:"阪急が先に走った新幹線の線路",b:"大山崎の付近では、開業前の1963年に阪急京都線の電車が新幹線の線路を走っていました。阪急の高架工事のための仮線でした。",n:"並んで走る阪急の線路を探してみてください。",u:"https://www.tetsudo.com/column/834/"},
 {p:[34.775,135.540],s:"",t:"鳥飼車両基地",b:"東海道新幹線の車両基地のひとつ。運がよければ黄色い検測車に出会えるかも。"},
-{p:[34.745,135.440],e:[34.7063,135.196],s:"T",t:"六甲トンネル（約16km）",b:"1972年の開業当時、日本の鉄道で最も長いトンネルでした。当時は世界でも3番目の長さです。",n:"2017年には、中に温泉由来とみられる湯気がこもって新幹線が止まったことがあります。近くには有馬温泉があります。",u:"https://www.j-cast.com/2017/03/02292116.html"},
+{p:[34.762,135.355],e:[34.7063,135.196],s:"T",t:"六甲トンネル（約16km）",b:"1972年の開業当時、日本の鉄道で最も長いトンネルでした。当時は世界でも3番目の長さです。",n:"2017年には、中に温泉由来とみられる湯気がこもって新幹線が止まったことがあります。近くには有馬温泉があります。",u:"https://www.j-cast.com/2017/03/02292116.html"},
 {p:[34.7063,135.196],s:"",t:"新神戸駅の下は名水の里",b:"周辺のトンネルからは六甲の湧き水が大量に出ていて、一部は水道水にも使われています。",n:"駅の近くでは、かつて天然の炭酸水も湧いていました。",u:"https://www.city.kobe.lg.jp/documents/87359/theme1_water.pdf"},
 {p:[34.700,135.185],e:[34.672,135.060],s:"T",t:"神戸トンネル（約8km）",b:"新神戸駅は、六甲トンネルと神戸トンネルに挟まれた、わずかな明かり区間にあります。",u:"https://www.gsj.jp/data/chishitsunews/68_11_02.pdf"},
 {p:[34.660,134.985],s:"E",t:"明石城の櫓",b:"白い櫓が2つ並んで見えます。天守は建てられませんでした。"},
@@ -26,6 +26,18 @@ const SPOTS=[
 {p:[33.940,130.928],s:"T",e:[33.900,130.907],t:"もう1本の関門トンネル",b:"在来線の関門トンネルは、戦時中の1942年に開通した世界初の海底鉄道トンネルとされています。橋より爆撃に強いことも理由でした。",u:"https://www.mlit.go.jp/tagengo-db/common/001781688.pdf"},
 {p:[33.840,130.795],e:[33.770,130.700],s:"T",t:"トンネルを点検する理由",b:"1999年、この先の区間でトンネルのコンクリートがはがれ落ちる事故が起き、全トンネルの点検につながりました。けが人はありませんでした。",u:"https://shippai.org/fkd/hf/HD0000130.pdf"},
 {p:[33.630,130.455],s:"A",t:"福岡空港の飛行機",b:"街の中に空港があるので、着陸する飛行機がとても低く見えます。まもなく終点です。"}
+
+,{"p": [35.31, 136.72], "s": "", "t": "謎の数字「727」の看板", "b": "田んぼの中に立つ赤い「727」の看板。美容室向けの化粧品会社「セブンツーセブン」の広告です。", "n": "1979年から新幹線沿いに出しています。何枚見つけられるか数えてみてください。", "u": "https://trafficnews.jp/post/93280/3"}
+,{"p": [35.33, 136.66], "s": "E", "t": "解体が始まった「太陽の船」", "b": "長さ300mを超える黒い弓形の建物「ソーラーアーク」。旧三洋電機の太陽光発電施設です。", "n": "2026年9月ごろから約1年かけて解体する予定です。見られるのは今のうち。すでに形が変わっているかもしれません。", "u": "https://www.nagoyatv.com/news/?id=036372"}
+,{"p": [35.375, 136.55], "s": "E", "t": "削られた白い山・金生山", "b": "白い岩肌がむき出しの山。大理石の産地として削られてきました。", "u": "https://trafficnews.jp/post/93280/8"}
+,{"p": [35.3, 136.287], "s": "A", "t": "時速443kmを出した新幹線が眠る場所", "b": "米原駅のすぐ先の研究所に、試験車両3両の先頭車が屋外展示されています。300Xは1996年に時速443kmを記録しました。", "n": "在来線の下りでは左手に見えるという声があります。新幹線からの見え方は未確認です。", "u": "https://tabi-mag.jp/sg0446/"}
+,{"p": [34.766, 135.385], "s": "E", "t": "阪神競馬場", "b": "六甲トンネルに入る前、右手に競馬場があります。", "u": "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13276683708"}
+,{"p": [34.756, 135.425], "s": "E", "t": "伊丹空港に降りる飛行機", "b": "運がよければ、右の窓に着陸していく旅客機が見えます。", "u": "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13276683708"}
+,{"p": [34.672, 134.999], "s": "", "t": "日本の時刻を決める線をまたぐ", "b": "明石のあたりで、日本標準時の基準になる東経135度の線を越えます。", "n": "明石には、この線の上に建つ天文科学館があります。"}
+,{"p": [34.668, 133.935], "s": "E", "t": "国鉄色の気動車がいる車庫", "b": "岡山駅の手前、右手に気動車の車庫があります。", "n": "昔ながらの色の車両が並んでいたら当たりです。", "u": "https://trafficnews.jp/questions/926"}
+,{"p": [34.39, 132.75], "s": "", "t": "急に増える赤い瓦の屋根", "b": "東広島のあたりは、赤い瓦の民家が目立ちます。", "n": "トンネルの合間に、屋根の色を見てみてください。", "u": "https://yagiken.cocolog-nifty.com/yagiken_web_site/2008/11/post-cfa7.html"}
+,{"p": [34.094, 131.412], "s": "E", "t": "新山口の車両基地", "b": "新山口駅の手前、右手に車両がずらりと並びます。", "n": "かつては扇形の車庫がありました。", "u": "https://www.toretabi.jp/railway_info/entry-4806.html"}
+,{"p": [33.886, 130.896], "s": "A", "t": "小倉の赤い観覧車", "b": "九州に入ってすぐ、左の窓に赤い大観覧車。商業施設「チャチャタウン小倉」です。", "n": "これが見えたら、もうすぐ小倉駅です。"}
 ];
 
 // 車内の小ネタ。car: ""=N700系共通, S=N700S, A=N700A
@@ -181,3 +193,116 @@ const PHOTOS={
 "50% 50%"
 ]
 };
+// 追加の写真
+Object.assign(PHOTOS,{
+"解体が始まった「太陽の船」": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Solar_Ark_-_2025_Jan_1_various_17_39_51_299000.jpeg/960px-Solar_Ark_-_2025_Jan_1_various_17_39_51_299000.jpeg",
+"https://commons.wikimedia.org/wiki/File:Solar_Ark_-_2025_Jan_1_various_17_39_51_299000.jpeg",
+"Nesnad",
+"CC BY 4.0",
+"新幹線の車窓（2025年1月・解体前）",
+"弓のように反った黒い壁が田んぼの向こうに現れます。解体が進み、今はこの姿ではない可能性があります。",
+"50% 50%"
+],
+"削られた白い山・金生山": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/%E9%87%91%E7%94%9F%E5%B1%B1_-_panoramio_%281%29.jpg/960px-%E9%87%91%E7%94%9F%E5%B1%B1_-_panoramio_%281%29.jpg",
+"https://commons.wikimedia.org/wiki/File:%E9%87%91%E7%94%9F%E5%B1%B1_-_panoramio_%281%29.jpg",
+"shikabane taro",
+"CC BY 3.0",
+"地上",
+"緑の山並みの中で、削られた白い部分が目立ちます。",
+"50% 50%"
+],
+"時速443kmを出した新幹線が眠る場所": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Shinkansen955-1-2.jpg/960px-Shinkansen955-1-2.jpg",
+"https://commons.wikimedia.org/wiki/File:Shinkansen955-1-2.jpg",
+"Orangelunchbox",
+"CC BY-SA 3.0",
+"展示場の敷地",
+"屋根の下に、長い鼻の先頭車。一瞬なので、屋根を目印に。",
+"50% 50%"
+],
+"謎の数字「727」の看板": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/727_Cosmetics_Board_20160803.jpg/960px-727_Cosmetics_Board_20160803.jpg",
+"https://commons.wikimedia.org/wiki/File:727_Cosmetics_Board_20160803.jpg",
+"円周率3パーセント",
+"CC BY-SA 4.0",
+"地上（場所は別の地点）",
+"白地に赤い「727」。この形を覚えておくと見つけられます。",
+"50% 50%"
+],
+"国鉄色の気動車がいる車庫": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/JRW_Okayama_Diesel_Train_Ward.JPG/960px-JRW_Okayama_Diesel_Train_Ward.JPG",
+"https://commons.wikimedia.org/wiki/File:JRW_Okayama_Diesel_Train_Ward.JPG",
+"W0746203-1",
+"CC BY-SA 3.0",
+"地上（高い所から）",
+"何本もの線路に、赤やクリーム色の車両が休んでいます。",
+"50% 50%"
+],
+"小倉の赤い観覧車": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/CHaCHa_TOWN_KOKURA.JPG/960px-CHaCHa_TOWN_KOKURA.JPG",
+"https://commons.wikimedia.org/wiki/File:CHaCHa_TOWN_KOKURA.JPG",
+"Kugel",
+"CC BY-SA 3.0",
+"地上（施設の前）",
+"赤い観覧車は街の中でよく目立ちます。",
+"50% 30%"
+],
+"日本の時刻を決める線をまたぐ": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/2025%E5%B9%B49%E6%9C%8830%E6%97%A5%E3%81%AE%E6%98%8E%E7%9F%B3%E5%B8%82%E7%AB%8B%E5%A4%A9%E6%96%87%E7%A7%91%E5%AD%A6%E9%A4%A8%E3%81%AE%E9%A7%85%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%88%E3%82%8B%E5%A4%96%E8%A6%B3.jpg/960px-2025%E5%B9%B49%E6%9C%8830%E6%97%A5%E3%81%AE%E6%98%8E%E7%9F%B3%E5%B8%82%E7%AB%8B%E5%A4%A9%E6%96%87%E7%A7%91%E5%AD%A6%E9%A4%A8%E3%81%AE%E9%A7%85%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%88%E3%82%8B%E5%A4%96%E8%A6%B3.jpg",
+"https://commons.wikimedia.org/wiki/File:2025%E5%B9%B49%E6%9C%8830%E6%97%A5%E3%81%AE%E6%98%8E%E7%9F%B3%E5%B8%82%E7%AB%8B%E5%A4%A9%E6%96%87%E7%A7%91%E5%AD%A6%E9%A4%A8%E3%81%AE%E9%A7%85%E3%81%8B%E3%82%89%E8%A6%8B%E3%81%88%E3%82%8B%E5%A4%96%E8%A6%B3.jpg",
+"どがさん",
+"CC0",
+"明石の駅",
+"時計のついた塔が天文科学館。新幹線の窓から見えるかは未確認です。",
+"50% 50%"
+],
+"阪神競馬場": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Hanshin_race_course_07.jpg/960px-Hanshin_race_course_07.jpg",
+"https://commons.wikimedia.org/wiki/File:Hanshin_race_course_07.jpg",
+"Cake6",
+"CC BY-SA 3.0",
+"競馬場の中",
+"大きなスタンドが目印です。",
+"50% 50%"
+],
+"伊丹空港に降りる飛行機": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/ANA%E2%80%99s_A321ceo_Landing_to_Itami_Airport.jpg/960px-ANA%E2%80%99s_A321ceo_Landing_to_Itami_Airport.jpg",
+"https://commons.wikimedia.org/wiki/File:ANA%E2%80%99s_A321ceo_Landing_to_Itami_Airport.jpg",
+"Inahohara315",
+"CC BY-SA 4.0",
+"空港の近く",
+"低い高さを飛ぶ機体を探してください。",
+"50% 50%"
+],
+"新山口の車両基地": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/JRW_Shimonoseki-Shinyamaguchi_Train_Ward.jpg/960px-JRW_Shimonoseki-Shinyamaguchi_Train_Ward.jpg",
+"https://commons.wikimedia.org/wiki/File:JRW_Shimonoseki-Shinyamaguchi_Train_Ward.jpg",
+"W0746203-1",
+"CC BY-SA 4.0",
+"地上",
+"広い線路の群れと車両が目印です。",
+"50% 50%"
+],
+"周南コンビナート": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Tokuyama_Nanyo_Plant.jpg/960px-Tokuyama_Nanyo_Plant.jpg",
+"https://commons.wikimedia.org/wiki/File:Tokuyama_Nanyo_Plant.jpg",
+"Gohachiyasu1214",
+"CC BY-SA 4.0",
+"海の側から",
+"煙突とタンクが海沿いに並びます。車窓からの向きとは違います。",
+"50% 50%"
+],
+"福岡空港の飛行機": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Fukuoka_Airport_and_Hakata_Station_areas_Aerial_photograph.jpg/960px-Fukuoka_Airport_and_Hakata_Station_areas_Aerial_photograph.jpg",
+"https://commons.wikimedia.org/wiki/File:Fukuoka_Airport_and_Hakata_Station_areas_Aerial_photograph.jpg",
+"国土交通省",
+"出典表示",
+"上空（航空写真）",
+"博多駅と滑走路はこんなに近く、低く飛ぶ飛行機が見えます。",
+"50% 50%"
+]
+});
+// 多くの人が知っている名所（初期設定では案内しない）
+const FAMOUS=["清洲城", "伊吹山", "彦根城", "東寺の五重塔", "姫路城", "福山城"];
