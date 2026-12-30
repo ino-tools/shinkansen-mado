@@ -1,4 +1,4 @@
-const VER="2026.12.30.23";
+const VER="2026.12.30.24";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -72,11 +72,11 @@ let mapState=null;
 const TRAIN='<svg viewBox="0 0 80 40" width="68" height="34"><g fill="#3b4252"><circle cx="30" cy="33" r="4"/><circle cx="42" cy="33" r="4"/><circle cx="64" cy="33" r="4"/></g><path d="M3 30C3 26 10 24 20 22C28 20 31 6 46 5L72 5Q77 5 77 11L77 29Q77 33 72 33L12 33Q3 33 3 30Z" fill="#fff" stroke="#14245c" stroke-width="3" stroke-linejoin="round"/><path d="M5 29C22 25 45 23 76 23L76 27C45 27 22 29 7 31Z" fill="#1d5fd1"/><path d="M29 16Q34 9 45 8.5L44 15Q37 18 29 16Z" fill="#1b2f6b"/><path d="M34 12.5Q37 10.5 41 10.5" stroke="#9fd4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.3"><rect x="49" y="11" width="6" height="7" rx="2"/><rect x="58" y="11" width="6" height="7" rx="2"/><rect x="67" y="11" width="6" height="7" rx="2"/></g><ellipse cx="12" cy="27" rx="3.4" ry="1.9" transform="rotate(-18 12 27)" fill="#ffd23f" stroke="#14245c" stroke-width="1"/></svg>';
 // 右上の航空写真（国土地理院）。赤丸が目印、新幹線の絵が今の位置
 let mini,mme,mobj,mline;const miniState={};
-// 目印が変わったとき・近づいたとき・点が画面から出るときだけ表示範囲を変える
+// 目印が変わったとき・距離が約6割に縮むたび・点が画面から出るときだけ表示範囲を変える（近づくほど拡大）
 function frame(m,here,o,key,st,zoom){
- const d=o?L.latLng(here).distanceTo(o):0,k=o?key+(d<1500?"/close":d<4000?"/near":d<15000?"/mid":""):"-";
+ const d=o?L.latLng(here).distanceTo(o):0,k=o?key+"/"+Math.floor(Math.log(Math.max(d,300))/Math.log(1.6)):"-";
  if(st.key===k&&m.getBounds().pad(-.05).contains(here))return;st.key=k;
- m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]).pad(.15),{maxZoom:15,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
+ m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]),{paddingTopLeft:[38,22],paddingBottomRight:[38,30],maxZoom:16,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
 function miniUpdate(here,target,km){
  const box=$("mini");box.hidden=false;
  const o=target?OBJ[target.t]||target.p:null;
