@@ -1,4 +1,4 @@
-const VER="2026.12.30.15";
+const VER="2026.12.30.16";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -89,6 +89,15 @@ function mapUpdate(km,target){
  if(follow){map._auto=true;map.setView(here,map.getZoom(),{animate:false});map._auto=false}}
 $("mapme").onclick=()=>{follow=true;if(mapState){map._auto=true;map.setZoom(13,{animate:false});map._auto=false;mapUpdate(...mapState)}};
 $("mapall").onclick=()=>{follow=false;if(!mapState)return;const t=mapState[1],pts=[me.getLatLng()];if(t)pts.push(at(t.km),OBJ[t.t]||t.p);map._auto=true;map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:14,animate:false});map._auto=false};
+// トンネル予告。入口の位置は駅からの目安
+const TNL=TUNNELS.map(t=>{const km=ST.find(s=>s.name===t[2]).km+t[3];const end=t[0]==="新関門"?ST.find(s=>s.name==="小倉").km-0.3:km+t[1]/1000;return {name:t[0],m:t[1],km,end,story:t[4],u:t[5]}}).sort((a,b)=>a.km-b.km);
+const len=m=>`約${(m/1000).toFixed(1)}km`;
+function tunnelUpdate(km,v){const i=TNL.findIndex(t=>t.end>km),t=TNL[i],box=$("tunbox");
+ if(!t||t.km-km>v/60*6){box.hidden=true;return} // 6分前から
+ const run=[t];for(let j=i+1;j<TNL.length&&TNL[j].km-run[run.length-1].end<4;j++)run.push(TNL[j]);
+ const inside=km>=t.km,min=Math.max(1,Math.round(((inside?t.end:t.km)-km)/v*60));
+ box.hidden=false;box.innerHTML=`<span class="tag">トンネル</span><div class="big">${inside?"いま":"まもなく"}${esc(t.name)}トンネル（${len(t.m)}）</div><div>${inside?`出口まで約${min}分`:`約${min}分後に入ります`}</div>${run.length>1?`<div class="note">ここから連続トンネル区間：${run.map(r=>`${r.name}（${len(r.m)}）`).join(" → ")}</div>`:""}<div>${esc(t.story)}</div><div class="m">入口の位置は目安です。短いトンネルは省いています。${t.u?`　<a href="${t.u}" target="_blank" rel="noopener">出典</a>`:""}</div>`;
+ const id="tun"+t.name;if(!inside&&min<=2&&!spoken.has(id)){spoken.add(id);say(`まもなく、${run.length>1?"連続トンネル区間です。最初は":""}${t.name}トンネル、長さ${len(t.m)}です。${t.story}`)}}
 function render(km,speed,note,why){
  const list=famous?SPOTS:SPOTS.filter(s=>!FAMOUS.includes(s.t));
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
@@ -105,7 +114,7 @@ function render(km,speed,note,why){
   $("now").hidden=!target&&!(st&&st.food);
   $("now").innerHTML=(target?body(target)+photo(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
  $("hero").classList.toggle("now",!!cur);$("hero").classList.toggle("soon",!!soon);
- mapUpdate(km,target);
+ mapUpdate(km,target);tunnelUpdate(km,v);
  const see=target&&(target.s==="E"||target.s==="A"),tun=target&&target.s==="T";
  $("when").textContent=!target?"この先の見どころはありません":cur?(see?"このあたりで見えるはず":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
@@ -137,7 +146,7 @@ function detect(km,speed){const s=ST.find(s=>Math.abs(s.km-km)<0.5);if(!s)return
  $("train").textContent="列車："+trainGuess()}
 function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSで開始すると推定します"}
 resetTrain();
-function clearView(){$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
+function clearView(){$("tunbox").hidden=true;$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
