@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="車窓ガイド">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>新幹線 車窓ガイド</title>
+<link rel="stylesheet" href="leaflet.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>新幹線 車窓ガイド</title>
 <style>
 :root{--bg:#f3f5f8;--ink:#0d1b3d;--sub:#5d6885;--line:#0d1b3d1f;--card:#fff;--ao:#1746a2;--ki:#f5c518}
 body.tun{--bg:#070a16;--ink:#eef1fa;--sub:#98a3c4;--line:#ffffff22;--card:#111831;--ao:#8fb0ff}
@@ -66,6 +66,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 </section>
 <main>
 <div id="inside" class="card" hidden></div>
+<div id="mapbox" class="card" hidden><div id="maptext"></div><div id="map" style="height:320px;border-radius:10px;margin:8px 0;z-index:0"></div><div class="m">青い丸が今の位置、黄色の丸が見えるあたり、赤い丸が対象の場所（目安）。地図は電波が必要です。</div><div class="row"><button id="mapme">今の位置に戻る</button><button id="mapall">全体を見る</button></div></div>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
 <div class="row"><button id="saw" hidden>👀 いま見えた！（ズレを記録）</button></div>
 <div id="sawbox" class="m" hidden><span id="sawn"></span> <button id="sawcopy">記録をコピー</button></div>
@@ -84,4 +85,4 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
 <p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
 </main>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<script src="leaflet.js"></script><script src="data.js"></script><script src="app.js"></script></body></html>

@@ -1,4 +1,4 @@
-const VER="2026.12.30.14";
+const VER="2026.12.30.15";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -64,6 +64,31 @@ view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
 let famous=false;try{famous=localStorage.getItem("famous")==="1"}catch(e){}
 $("famous").checked=famous;$("famous").onchange=e=>{famous=e.target.checked;try{localStorage.setItem("famous",famous?"1":"0")}catch(_){}shown=""};
+// 地図。今の位置と、次の見どころが見えるあたりを示す
+const OBJ={"山の頂上の岐阜城":[35.4339,136.7822],"山の上の丸い展望台":[34.8187,134.6721],"山の上の白いお城「白鳥城」":[34.864,134.622],"田んぼに立つ高い研究塔":[35.283,136.262]};
+const at=km=>{let i=1;while(i<ROUTE.length-1&&cum[i]<km)i++;const t=Math.max(0,Math.min(1,(km-cum[i-1])/(cum[i]-cum[i-1])));return [0,1].map(k=>ROUTE[i-1][k]+(ROUTE[i][k]-ROUTE[i-1][k])*t)};
+let map,me,view1,obj,link,follow=true,mapState=null;
+function mapUpdate(km,target){
+ mapState=[km,target];if(!window.L)return;$("mapbox").hidden=false;
+ const here=mode==="gps"&&fix?[fix.lat,fix.lon]:at(km);
+ if(!map){map=L.map("map",{zoomControl:true}).setView(here,12);
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'}).addTo(map);
+  L.polyline(ROUTE,{color:"#1746a2",weight:3,opacity:.5,dashArray:"6 6"}).addTo(map);
+  const dot=c=>L.circleMarker(here,{radius:8,color:"#fff",weight:3,fillColor:c,fillOpacity:1});
+  me=dot("#1746a2").addTo(map);view1=dot("#f5c518");obj=dot("#d9342b");link=L.polyline([],{color:"#d9342b",weight:2,dashArray:"3 5"});
+  map.on("dragstart zoomstart",e=>{if(!map._auto)follow=false});}
+ me.setLatLng(here);
+ const st2=[...ST].reverse().find(s=>s.km<=km+0.3),nx=ST.find(s=>s.km>km+0.3);
+ let text=`いまは<b>${nx?(st2?st2.name+"〜"+nx.name+"の間":nx.name+"の手前"):"終点付近"}</b>です。`;
+ if(target){const v=at(target.km),o=OBJ[target.t]||target.p,d=target.km-km,side=target.s==="A"?"左の窓":target.s==="E"?"右の窓":"";
+  view1.setLatLng(v).addTo(map);
+  const far=L.latLng(v).distanceTo(o)>200;if(far){obj.setLatLng(o).addTo(map);link.setLatLngs([v,o]).addTo(map)}else{obj.remove();link.remove()}
+  text+=d>0.3?`<br>次の「${esc(target.t)}」は<b>約${d<10?d.toFixed(1):Math.round(d)}km先</b>${side?"、<b>"+side+"</b>":""}。`:`<br>「${esc(target.t)}」の<b>あたりです</b>${side?"（"+side+"）":""}。`}
+ else{view1.remove();obj.remove();link.remove()}
+ $("maptext").innerHTML=text;
+ if(follow){map._auto=true;map.setView(here,map.getZoom(),{animate:false});map._auto=false}}
+$("mapme").onclick=()=>{follow=true;if(mapState){map._auto=true;map.setZoom(13,{animate:false});map._auto=false;mapUpdate(...mapState)}};
+$("mapall").onclick=()=>{follow=false;if(!mapState)return;const t=mapState[1],pts=[me.getLatLng()];if(t)pts.push(at(t.km),OBJ[t.t]||t.p);map._auto=true;map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:14,animate:false});map._auto=false};
 function render(km,speed,note,why){
  const list=famous?SPOTS:SPOTS.filter(s=>!FAMOUS.includes(s.t));
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
@@ -80,6 +105,7 @@ function render(km,speed,note,why){
   $("now").hidden=!target&&!(st&&st.food);
   $("now").innerHTML=(target?body(target)+photo(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
  $("hero").classList.toggle("now",!!cur);$("hero").classList.toggle("soon",!!soon);
+ mapUpdate(km,target);
  const see=target&&(target.s==="E"||target.s==="A"),tun=target&&target.s==="T";
  $("when").textContent=!target?"この先の見どころはありません":cur?(see?"このあたりで見えるはず":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
@@ -111,7 +137,7 @@ function detect(km,speed){const s=ST.find(s=>Math.abs(s.km-km)<0.5);if(!s)return
  $("train").textContent="列車："+trainGuess()}
 function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSで開始すると推定します"}
 resetTrain();
-function clearView(){shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
+function clearView(){$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
@@ -144,7 +170,7 @@ $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body
 if(window.caches)caches.open("mado-img").then(async c=>{for(const p of Object.values(PHOTOS)){try{if(!await c.match(p[0]))await c.add(new Request(p[0],{mode:"cors"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="gps")awake()});
 $("ver").textContent="使用中ver "+VER;
-const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png"];
+const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png","leaflet.js","leaflet.css"];
 let latest=VER;
 async function check(byHand){try{
   const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;latest=(await r.json()).version;
@@ -157,7 +183,7 @@ async function update(){const btn=$("doupd");btn.disabled=true;btn.textContent="
   const got=await Promise.all(FILES.map(async f=>{const r=await fetch(f+"?u="+latest,{cache:"reload"});if(!r.ok)throw 0;return [f,r]}));
   if(window.caches){const c=await caches.open("mado-app");
    // スクリプトは版つきの新しいURLにする（ブラウザ内の古い控えを使わせない）
-   for(const [f,r] of got){if(f.endsWith(".js"))await c.put(f+"?u="+latest,r);else if(f==="./"||f==="index.html"){const h=(await r.text()).replace(/src="(data|app)\.js[^"]*"/g,`src="$1.js?u=${latest}"`);await c.put(f,new Response(h,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}else await c.put(f,r)}}
+   for(const [f,r] of got){if(f==="data.js"||f==="app.js")await c.put(f+"?u="+latest,r);else if(f==="./"||f==="index.html"){const h=(await r.text()).replace(/src="(data|app)\.js[^"]*"/g,`src="$1.js?u=${latest}"`);await c.put(f,new Response(h,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}else await c.put(f,r)}}
   // 保存の仕組みが使えないブラウザでも切り替わるよう、元のURLも取り直す
   await Promise.all(FILES.map(f=>fetch(f,{cache:"reload"}).catch(()=>{})));
   location.reload()
