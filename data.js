@@ -37,7 +37,17 @@ const SPOTS=[
 ,{"p": [34.6715, 133.923], "s": "E", "t": "国鉄色の気動車がいる車庫", "b": "岡山駅の手前、右手に気動車の車庫があります。", "n": "昔ながらの色の車両が並んでいたら当たりです。", "u": "https://trafficnews.jp/questions/926"}
 ,{"p": [34.39, 132.75], "s": "", "t": "急に増える赤い瓦の屋根", "b": "東広島のあたりは、赤い瓦の民家が目立ちます。", "n": "トンネルの合間に、屋根の色を見てみてください。", "u": "https://yagiken.cocolog-nifty.com/yagiken_web_site/2008/11/post-cfa7.html"}
 ,{"p": [34.094, 131.412], "s": "E", "t": "新山口の車両基地", "b": "新山口駅の手前、右手に車両がずらりと並びます。", "n": "かつては扇形の車庫がありました。", "u": "https://www.toretabi.jp/railway_info/entry-4806.html"}
-,{"p": [33.886, 130.896], "s": "A", "t": "小倉の赤い観覧車", "b": "九州に入ってすぐ、左の窓に赤い大観覧車。商業施設「チャチャタウン小倉」です。", "n": "これが見えたら、もうすぐ小倉駅です。"}
+,{"p": [33.886, 130.896], "s": "A", "t": "小倉の赤い観覧車", "b": "九州に入ってすぐ、左の窓に赤い大観覧車。商業施設「チャチャタウン小倉」です。", "n": "これが見えたら、もうすぐ小倉駅です。"},
+{"p": [35.322, 136.735], "s": "", "t": "木曽三川を続けて渡る", "b": "木曽川、長良川、揖斐川。大きな鉄橋を短い間に3回渡ります。", "n": "鉄橋の「ゴーッ」という音が合図です。"},
+{"p": [35.325, 136.76], "s": "E", "t": "山の頂上の岐阜城", "b": "右手の遠く、金華山のてっぺんに小さく天守が見えます。", "n": "空気が澄んだ日ほど見つけやすいです。"},
+{"p": [35.27, 136.265], "s": "", "t": "田んぼに立つ高い研究塔", "b": "彦根の近くに、ひょろりと高い塔。エレベーターを試験するフジテックの研究塔です。", "n": "窓のほとんどない細長い形が目印です。"},
+{"p": [34.765, 134.84], "s": "", "t": "加古川の鉄橋", "b": "兵庫を代表する川のひとつ、加古川を渡ります。"},
+{"p": [34.822, 134.672], "s": "A", "t": "山の上の丸い展望台", "b": "姫路駅を出てすぐ、左の小山（手柄山）の上に変わった形の展望台があります。", "n": "公園の再整備で、様子が変わっているかもしれません。"},
+{"p": [34.845, 134.625], "s": "E", "t": "山の上の白いお城「白鳥城」", "b": "姫路城を過ぎたあと、右の山の上に西洋風の白いお城が現れます。テーマパーク「太陽公園」の建物です。", "n": "ドイツのノイシュバンシュタイン城がモデルで、2009年にできました。", "u": "https://www.kobe-np.co.jp/news/seiban/202304/0016294971.shtml"},
+{"p": [34.59, 133.72], "s": "", "t": "高梁川を渡る", "b": "岡山県を代表する大きな川、高梁川を渡ります。"},
+{"p": [34.478, 133.34], "s": "", "t": "福山の芦田川", "b": "福山の町を流れる芦田川を渡ります。"},
+{"p": [34.4, 132.43], "s": "", "t": "広島の太田川放水路", "b": "広島駅を出たあと渡る広い川は、洪水を防ぐために造られた人工の川です。"},
+{"p": [33.775, 130.705], "s": "", "t": "筑豊を流れる遠賀川", "b": "小倉と博多の間で、遠賀川を渡ります。", "n": "トンネルの合間の一瞬です。"}
 ];
 
 // 車内の小ネタ。car: ""=N700系共通, S=N700S, A=N700A
@@ -306,3 +316,95 @@ Object.assign(PHOTOS,{
 });
 // 多くの人が知っている名所（初期設定では案内しない）
 const FAMOUS=["清洲城", "伊吹山", "彦根城", "東寺の五重塔", "姫路城", "福山城"];
+Object.assign(PHOTOS,{
+"木曽三川を続けて渡る": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Kisogawa_Bridge_of_T%C5%8Dkaid%C5%8D_Shinkansen_and_Meishin_Expressway.JPG/960px-Kisogawa_Bridge_of_T%C5%8Dkaid%C5%8D_Shinkansen_and_Meishin_Expressway.JPG",
+"https://commons.wikimedia.org/wiki/File:Kisogawa_Bridge_of_T%C5%8Dkaid%C5%8D_Shinkansen_and_Meishin_Expressway.JPG",
+"Alpsdake",
+"CC BY-SA 4.0",
+"地上",
+"長いトラスの鉄橋が続きます。",
+"50% 50%"
+],
+"山の頂上の岐阜城": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Gifu_Castle.jpg/960px-Gifu_Castle.jpg",
+"https://commons.wikimedia.org/wiki/File:Gifu_Castle.jpg",
+"Alpsdake",
+"CC BY-SA 3.0",
+"地上",
+"車窓からは山の上の小さな点です。とがった山を目印に。",
+"50% 50%"
+],
+"田んぼに立つ高い研究塔": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Fujitec_and_T%C5%8Dkaid%C5%8D_Shinkansen.jpg/960px-Fujitec_and_T%C5%8Dkaid%C5%8D_Shinkansen.jpg",
+"https://commons.wikimedia.org/wiki/File:Fujitec_and_T%C5%8Dkaid%C5%8D_Shinkansen.jpg",
+"Gohachiyasu1214",
+"CC BY-SA 4.0",
+"地上（新幹線と一緒に撮影）",
+"新幹線のすぐそばに塔がそびえます。",
+"50% 50%"
+],
+"加古川の鉄橋": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Kakogawa-Bridge-N700A.jpg/960px-Kakogawa-Bridge-N700A.jpg",
+"https://commons.wikimedia.org/wiki/File:Kakogawa-Bridge-N700A.jpg",
+"MaedaAkihiko",
+"CC BY-SA 4.0",
+"地上",
+"広い河原と鉄橋が目印です。",
+"50% 50%"
+],
+"山の上の丸い展望台": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Rotation_observatory_in_Tegarayama_02.jpg/960px-Rotation_observatory_in_Tegarayama_02.jpg",
+"https://commons.wikimedia.org/wiki/File:Rotation_observatory_in_Tegarayama_02.jpg",
+"Corpse Reviver",
+"CC BY-SA 3.0",
+"地上",
+"円盤のような形を探してください。",
+"50% 50%"
+],
+"山の上の白いお城「白鳥城」": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/HAKUCHO-CASTLE1.JPG/960px-HAKUCHO-CASTLE1.JPG",
+"https://commons.wikimedia.org/wiki/File:HAKUCHO-CASTLE1.JPG",
+"Chen4",
+"CC BY-SA 3.0",
+"地上",
+"緑の山に白い城壁と尖った屋根が目立ちます。",
+"50% 50%"
+],
+"高梁川を渡る": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/%E9%AB%98%E6%A2%81%E5%B7%9D_-_panoramio.jpg/960px-%E9%AB%98%E6%A2%81%E5%B7%9D_-_panoramio.jpg",
+"https://commons.wikimedia.org/wiki/File:%E9%AB%98%E6%A2%81%E5%B7%9D_-_panoramio.jpg",
+"OS6",
+"CC BY-SA 3.0",
+"地上",
+"川幅の広い流れが左右に開けます。",
+"50% 50%"
+],
+"福山の芦田川": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ashidagawa_Fukuyama.jpg/960px-Ashidagawa_Fukuyama.jpg",
+"https://commons.wikimedia.org/wiki/File:Ashidagawa_Fukuyama.jpg",
+"Own work",
+"CC BY-SA 3.0",
+"地上",
+"広い河川敷が目印です。",
+"50% 50%"
+],
+"広島の太田川放水路": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/%E5%A4%AA%E7%94%B0%E5%B7%9D%E6%94%BE%E6%B0%B4%E8%B7%AF%E3%81%AE%E5%A4%95%E6%97%A5_-_panoramio.jpg/960px-%E5%A4%AA%E7%94%B0%E5%B7%9D%E6%94%BE%E6%B0%B4%E8%B7%AF%E3%81%AE%E5%A4%95%E6%97%A5_-_panoramio.jpg",
+"https://commons.wikimedia.org/wiki/File:%E5%A4%AA%E7%94%B0%E5%B7%9D%E6%94%BE%E6%B0%B4%E8%B7%AF%E3%81%AE%E5%A4%95%E6%97%A5_-_panoramio.jpg",
+"菅野崇",
+"CC BY-SA 3.0",
+"地上（夕方）",
+"まっすぐで幅の広い水面が見えます。",
+"50% 50%"
+],
+"筑豊を流れる遠賀川": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/%E9%81%A0%E8%B3%80%E5%B7%9D_-_panoramio.jpg/960px-%E9%81%A0%E8%B3%80%E5%B7%9D_-_panoramio.jpg",
+"https://commons.wikimedia.org/wiki/File:%E9%81%A0%E8%B3%80%E5%B7%9D_-_panoramio.jpg",
+"shikabane taro",
+"CC BY 3.0",
+"地上",
+"ゆったりした川と広い河原が目印です。",
+"50% 50%"
+]
+});

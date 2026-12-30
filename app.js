@@ -1,4 +1,4 @@
-const VER="2026.12.30.13";
+const VER="2026.12.30.14";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -97,7 +97,7 @@ let myseat="";try{myseat=localStorage.getItem("seat")||""}catch(e){}
 $("myseat").value=myseat;
 $("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
 // 左右の区別がない豆知識のうち、窓から探せるもの
-const LOOK=["謎の数字「727」の看板","急に増える赤い瓦の屋根","鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
+const LOOK=["木曽三川を続けて渡る","田んぼに立つ高い研究塔","加古川の鉄橋","高梁川を渡る","福山の芦田川","広島の太田川放水路","筑豊を流れる遠賀川","謎の数字「727」の看板","急に増える赤い瓦の屋根","鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
 function sideText(s,t){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
  if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
  return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}
