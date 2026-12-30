@@ -1,4 +1,4 @@
-const VER="2026.12.30.9";
+const VER="2026.12.30.10";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -7,7 +7,7 @@ const END=cum[cum.length-1];
 function project(p){const q=xy(p);let best={off:1e9,km:0};for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],dx=b[0]-a[0],dy=b[1]-a[1];let t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));const off=Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy);if(off<best.off)best={off,km:cum[i-1]+t*(cum[i]-cum[i-1])}}return best}
 SPOTS.forEach(s=>{s.km=project(s.p).km;s.end=s.e?project(s.e).km:s.km+1.5});SPOTS.sort((a,b)=>a.km-b.km);
 const ST=STATIONS.map(s=>({name:s[0],food:s[3],km:project([s[1],s[2]]).km}));
-const SIDE={E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"豆知識"};
+const SIDE={E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"ご当地の豆知識"};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const credit=p=>`撮影：${p[4]}　<a href="${p[1]}" target="_blank" rel="noopener">${esc(p[2])} / ${p[3]}</a>`;
 const photo=s=>{const p=PHOTOS[s.t];return p?`<figure><img src="${p[0]}" crossorigin="anonymous" loading="lazy" alt="${esc(s.t)}の写真" onerror="this.parentNode.hidden=true"><figcaption><b>どう見える？</b> ${esc(p[5])}<span>${credit(p)}</span></figcaption></figure>`:""};
@@ -58,8 +58,8 @@ function scene(k){
 function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=s&&PHOTOS[s.t];$("win").innerHTML=p?`<img src="${p[0]}" crossorigin="anonymous" alt="" style="object-position:${p[6]}">`:scene(k);$("hero").classList.toggle("photo",!!p);
  $("cap").innerHTML=p?credit(p):s?"イラストはイメージです":"";
  if(p)$("win").firstChild.onerror=()=>{$("win").innerHTML=scene(k);$("hero").classList.remove("photo");$("cap").textContent="写真を読み込めないため、イラストを表示しています"};document.body.classList.toggle("tun",k==="tunnel");
- $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";
- $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s)}}
+ $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";$("title").classList.toggle("long",$("title").textContent.length>8);
+ $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s,s.t)}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
 function render(km,speed,note,why){
@@ -81,7 +81,7 @@ function render(km,speed,note,why){
  $("when").textContent=!target?"この先の見どころはありません":cur?(see?"いま見えています":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
  $("bar").firstChild.style.width=cur?"100%":soon?(1-sec/180)*100+"%":"0";
- $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${s.s==="E"?"右の窓":s.s==="A"?"左の窓":s.s==="T"?"トンネル":"話"}</em></li>`).join("");
+ $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${s.s==="E"?"右の窓":s.s==="A"?"左の窓":s.s==="T"?"トンネル":"豆知識"}</em></li>`).join("");
  if(soon){const lead=target.s==="E"?"右側に":target.s==="A"?"左側に":"";
   const tell=(id,text)=>{if(spoken.has(id))return;spoken.add(id);say(text);navigator.vibrate&&navigator.vibrate(200)};
   if(sec<=45){spoken.add(target.t+"3");tell(target.t+"1",`まもなく、${lead}${target.t}。${target.b}`)}
@@ -93,7 +93,9 @@ const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多
 let myseat="";try{myseat=localStorage.getItem("seat")||""}catch(e){}
 $("myseat").value=myseat;
 $("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
-function sideText(s){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return "この辺りの話";const w=s==="A"?"左の窓":"右の窓";
+// 左右の区別がない豆知識のうち、窓から探せるもの
+const LOOK=["鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
+function sideText(s,t){if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
  if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
  return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}
 const stopped=new Set(),passed=new Set();

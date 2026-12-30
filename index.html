@@ -30,6 +30,8 @@ main{padding:0 20px}
 #hero.photo #title{font-size:24px;max-height:240px;top:14px;right:14px}#hero.photo #side{top:14px;left:14px}
 #cap{font-size:10px;line-height:1.5;opacity:.75;margin-top:6px}#cap a{color:inherit}
 figure{margin:14px 0 0}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}figcaption{margin-top:8px}figcaption span{display:block;font-size:10px;color:var(--sub)}
+#title.long,#hero.photo #title.long{writing-mode:horizontal-tb;top:66px;left:18px;right:18px;max-height:none;font-size:22px;letter-spacing:.04em}
+#hero.photo #title.long{top:calc(min(100vw,600px) * .75);transform:translateY(-100%);left:0;right:0;padding:36px 20px 8px;background:linear-gradient(transparent,#050b1fd9)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
