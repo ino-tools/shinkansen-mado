@@ -1,4 +1,4 @@
-const VER="2026.12.30.21";
+const VER="2026.12.30.22";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -154,7 +154,7 @@ function trainGuess(){
 function detect(km,speed){const s=ST.find(s=>Math.abs(s.km-km)<0.5);if(!s)return;
  if(speed<30){stopped.add(s.name);passed.delete(s.name)}else if(speed>150&&!stopped.has(s.name))passed.add(s.name);
  $("train").textContent="列車："+trainGuess()}
-function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSで開始すると推定します"}
+function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSの現在地で案内すると推定します"}
 resetTrain();
 function clearView(){miniState.key=null;$("mini").hidden=true;$("tunbox").hidden=true;$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
@@ -210,3 +210,5 @@ async function update(){const btn=$("doupd");btn.disabled=true;btn.textContent="
 $("upd").onclick=()=>check(true);$("doupd").onclick=update;
 check(false);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check(false)});
 if("serviceWorker"in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// 開いたらすぐGPSで始める（体験ボタンを押すと切り替わる）
+$("gps").onclick();
