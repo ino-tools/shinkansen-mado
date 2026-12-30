@@ -1,4 +1,4 @@
-const VER="2026.12.30.12";
+const VER="2026.12.30.13";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -68,8 +68,8 @@ function render(km,speed,note,why){
  const list=famous?SPOTS:SPOTS.filter(s=>!FAMOUS.includes(s.t));
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
  const v=speed>60?speed:250;
- const cur=[...list].reverse().find(s=>km>=s.km-0.3&&km<=s.end);
- const ups=list.filter(s=>s.km-0.3>km);
+ const cur=[...list].reverse().find(s=>km>=s.km&&km<=s.end);
+ const ups=list.filter(s=>s.km>km);
  const target=cur||ups[0];
  const st=ST.find(s=>s.km>km+0.3);
  $("status").textContent=`${note}　${Math.round(speed)}km/h　${st?`次は${st.name} 約${Math.round(st.km-km)}km`:"まもなく終点"}`;
@@ -81,7 +81,7 @@ function render(km,speed,note,why){
   $("now").innerHTML=(target?body(target)+photo(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
  $("hero").classList.toggle("now",!!cur);$("hero").classList.toggle("soon",!!soon);
  const see=target&&(target.s==="E"||target.s==="A"),tun=target&&target.s==="T";
- $("when").textContent=!target?"この先の見どころはありません":cur?(see?"いま見えています":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
+ $("when").textContent=!target?"この先の見どころはありません":cur?(see?"このあたりで見えるはず":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
  $("bar").firstChild.style.width=cur?"100%":soon?(1-sec/180)*100+"%":"0";
  $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${s.s==="E"?"右の窓":s.s==="A"?"左の窓":s.s==="T"?"トンネル":"豆知識"}</em></li>`).join("");
