@@ -1,0 +1,5 @@
+// 保存分を優先（圏外でも動く）。差し替えは画面の「更新する」で行う
+const C="mado-app",F=["./","index.html","data.js","app.js","manifest.json","icon.png"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))));self.skipWaiting()});
+self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(u.pathname.endsWith("version.json"))return;e.respondWith(caches.match(e.request,{cacheName:C}).then(r=>r||fetch(e.request)))});

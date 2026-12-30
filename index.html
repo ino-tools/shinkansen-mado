@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="車窓ガイド">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>新幹線 車窓ガイド</title>
+<style>
+:root{--ai:#101a3a;--yoru:#070a18;--shiro:#f5f7fc;--ao:#6f9bff;--kin:#ffc94d;--usu:#aab6da;--line:#ffffff24}
+*{box-sizing:border-box}html{background:var(--yoru)}
+body{margin:0 auto;max-width:600px;min-height:100vh;color:var(--shiro);font:16px/1.75 -apple-system,"Hiragino Sans",system-ui,sans-serif;background:linear-gradient(200deg,#1d2d63 0,var(--ai) 340px,var(--yoru) 100%);padding:calc(16px + env(safe-area-inset-top)) 18px 40px}
+h1,.big{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:600}
+h1{font-size:22px;margin:0;letter-spacing:.06em}.sub{color:var(--usu);font-size:13px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,select{font:inherit;font-size:14px;color:var(--shiro);background:#ffffff10;border:1px solid var(--line);border-radius:99px;padding:9px 16px}
+button.on{background:var(--kin);border-color:var(--kin);color:var(--ai);font-weight:700}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.row.main button{flex:1}select{appearance:none;-webkit-appearance:none}option{color:#000}
+#win{margin:14px 0 4px;border:9px solid #dfe5f2;border-radius:44px;overflow:hidden;box-shadow:0 14px 34px #0009,inset 0 0 0 2px #8d99b8;line-height:0;background:var(--yoru)}
+#win svg{width:100%;height:auto}
+#seats{display:flex;justify-content:center;align-items:center;gap:5px;margin:10px 0;font-size:11px;color:var(--usu)}
+#seats i{font-style:normal;width:30px;height:26px;border-radius:9px 9px 5px 5px;border:1px solid var(--line);display:grid;place-items:center}
+#seats i.lit{background:var(--kin);color:var(--ai);border-color:var(--kin);font-weight:700}#seats u{width:20px}
+.card{background:#ffffff0d;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+#now{background:none;border:0;padding:0 4px;margin:6px 0 16px}
+.tun{background:#05070fcc}.m{color:var(--usu);font-size:13px}.big{font-size:24px;line-height:1.45;margin:6px 0}
+.tag{display:inline-block;color:var(--kin);border:1px solid var(--kin);border-radius:99px;font-size:12px;padding:0 10px}
+.note{border-left:2px solid var(--kin);padding-left:12px;margin-top:10px;color:#dce3f8}a{color:var(--ao)}
+#route{position:relative;height:34px;margin:18px 6px 0;font-size:11px;color:var(--usu)}
+#route:before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line)}
+#done{position:absolute;left:0;top:6px;height:2px;background:var(--kin)}
+#dot{position:absolute;top:1px;width:22px;height:12px;margin-left:-11px;border-radius:4px 10px 10px 4px;background:var(--shiro);border-bottom:3px solid #1f4fbf}
+#route span{position:absolute;top:14px}
+details summary{font-weight:600;cursor:pointer}details .card{background:#ffffff08}
+input[type=range]{width:100%;accent-color:var(--kin)}#newver{border-color:var(--kin)}[hidden]{display:none!important}
+</style></head><body>
+<h1>新幹線 車窓ガイド</h1><p class="sub">名古屋から博多へ（試作）</p>
+<div id="newver" class="card" style="border:2px solid var(--a)" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
+<div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
+<div id="status" class="m">ボタンを押すと案内が始まります。右側＝E席、左側＝A席です。</div>
+<div id="demoBox" class="card" hidden><input id="pos" type="range" min="0" max="1000" value="0" style="width:100%"><div class="row"><button id="play">⏸ 一時停止</button></div></div>
+<div id="win" aria-hidden="true"></div>
+<div id="seats" aria-hidden="true"><i id="sA">A</i><i>B</i><i>C</i><u></u><i>D</i><i id="sE">E</i></div>
+<div id="now" class="card"><span class="m">ここに今の見どころが出ます</span></div>
+<div id="route" aria-hidden="true"><div id="done"></div><div id="dot" style="left:0"></div><span style="left:0">名古屋</span><span style="left:24%;transform:translateX(-50%)">新大阪</span><span style="left:67%;transform:translateX(-50%)">広島</span><span style="right:0">博多</span></div>
+<div class="row"><button id="dark">暗くなった（車内を見る）</button><select id="car" style="font:inherit;border-radius:8px;padding:6px"><option value="">車両：わからない</option><option value="S">N700S</option><option value="A">N700A</option></select></div>
+<div id="inside" class="card tun" hidden></div>
+
+<div id="next" class="card" hidden></div>
+<details class="card"><summary>全部の見どころ</summary><div id="list"></div></details>
+<details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
+<div class="m">位置と距離は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></div>
+<script src="data.js"></script><script src="app.js"></script></body></html>
