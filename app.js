@@ -1,4 +1,4 @@
-const VER="2026.12.30.26";
+const VER="2026.12.30.27";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];

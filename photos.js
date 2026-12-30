@@ -1,5 +1,5 @@
 // みんなの写真。保存先（server/Code.gs）のURLを入れると表示される
-const API="";
+const API="https://script.google.com/macros/s/AKfycbwi8Tmf3MUaced2ae78UZ5s-9_H9yNuWXTjKqu-39VO_325-mWGTlo3_nCk0NeNmo2s/exec";
 if(API){
  const box=$("mina");box.hidden=false;
  const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
