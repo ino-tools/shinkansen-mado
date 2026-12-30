@@ -1,4 +1,4 @@
-const VER="2026.12.30.22";
+const VER="2026.12.30.23";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -68,7 +68,9 @@ $("famous").checked=famous;$("famous").onchange=e=>{famous=e.target.checked;try{
 const OBJ={"山の頂上の岐阜城":[35.4339,136.7822],"山の上の丸い展望台":[34.8187,134.6721],"山の上の白いお城「白鳥城」":[34.864,134.622],"田んぼに立つ高い研究塔":[35.283,136.262]};
 const at=km=>{let i=1;while(i<ROUTE.length-1&&cum[i]<km)i++;const t=Math.max(0,Math.min(1,(km-cum[i-1])/(cum[i]-cum[i-1])));return [0,1].map(k=>ROUTE[i-1][k]+(ROUTE[i][k]-ROUTE[i-1][k])*t)};
 let mapState=null;
-// 右上の航空写真（国土地理院）。赤丸が目印、🚄が今の位置
+// 現在地のマーク（下りは西へ進むので左向き）
+const TRAIN='<svg viewBox="0 0 80 40" width="68" height="34"><g fill="#3b4252"><circle cx="30" cy="33" r="4"/><circle cx="42" cy="33" r="4"/><circle cx="64" cy="33" r="4"/></g><path d="M3 30C3 26 10 24 20 22C28 20 31 6 46 5L72 5Q77 5 77 11L77 29Q77 33 72 33L12 33Q3 33 3 30Z" fill="#fff" stroke="#14245c" stroke-width="3" stroke-linejoin="round"/><path d="M5 29C22 25 45 23 76 23L76 27C45 27 22 29 7 31Z" fill="#1d5fd1"/><path d="M29 16Q34 9 45 8.5L44 15Q37 18 29 16Z" fill="#1b2f6b"/><path d="M34 12.5Q37 10.5 41 10.5" stroke="#9fd4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.3"><rect x="49" y="11" width="6" height="7" rx="2"/><rect x="58" y="11" width="6" height="7" rx="2"/><rect x="67" y="11" width="6" height="7" rx="2"/></g><ellipse cx="12" cy="27" rx="3.4" ry="1.9" transform="rotate(-18 12 27)" fill="#ffd23f" stroke="#14245c" stroke-width="1"/></svg>';
+// 右上の航空写真（国土地理院）。赤丸が目印、新幹線の絵が今の位置
 let mini,mme,mobj,mline;const miniState={};
 // 目印が変わったとき・近づいたとき・点が画面から出るときだけ表示範囲を変える
 function frame(m,here,o,key,st,zoom){
@@ -82,12 +84,12 @@ function miniUpdate(here,target,km){
   mini.attributionControl.setPrefix(false);
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
   L.polyline(ROUTE,{color:"#fff",weight:2,opacity:.8,dashArray:"4 6"}).addTo(mini);
-  mme=L.marker(here,{icon:L.divIcon({className:"train-ico",html:"🚄",iconSize:[30,30]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
+  mme=L.marker(here,{icon:L.divIcon({className:"train-ico",html:TRAIN,iconSize:[68,34]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
  mme.setLatLng(here);
  if(o){mobj.setLatLng(o).addTo(mini);mline.setLatLngs([here,o]).addTo(mini)}else{mobj.remove();mline.remove()}
  frame(mini,here,o,target&&target.t,miniState,13);
  const d=target?Math.max(0,target.km-km):0;
- $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"🚄：今の位置";
+ $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"新幹線：今の位置";
  const c=o||here;$("minig").href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0]},${c[1]}&zoom=16&basemap=satellite`}
 $("minibig").onclick=()=>{const big=$("mini").classList.toggle("big");$("minibig").textContent=big?"閉じる":"拡大";mini.invalidateSize();miniState.key=null;if(mapState)mapUpdate(...mapState)};
 function mapUpdate(km,target){
