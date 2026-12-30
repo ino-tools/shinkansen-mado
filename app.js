@@ -1,4 +1,4 @@
-const VER="2026.12.30.18";
+const VER="2026.12.30.19";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -78,7 +78,7 @@ function miniUpdate(here,target){
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
   L.polyline(ROUTE,{color:"#fff",weight:2,opacity:.8,dashArray:"4 6"}).addTo(mini);
   const dot=c=>L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:c,fillOpacity:1});mme=dot("#1746a2").addTo(mini);mobj=dot("#d9342b")}
- mme.setLatLng(here);miniUpdate(here,target);const big=box.classList.contains("big");
+ mme.setLatLng(here);const big=box.classList.contains("big");
  const near=o&&L.latLng(here).distanceTo(o)<(big?12000:4000);
  if(o){mobj.setLatLng(o).addTo(mini)}else mobj.remove();
  if(near)mini.fitBounds(L.latLngBounds([here,o]).pad(.25),{maxZoom:16,animate:false});else mini.setView(here,15,{animate:false});
@@ -94,7 +94,7 @@ function mapUpdate(km,target){
   const dot=c=>L.circleMarker(here,{radius:8,color:"#fff",weight:3,fillColor:c,fillOpacity:1});
   me=dot("#1746a2").addTo(map);view1=dot("#f5c518");obj=dot("#d9342b");link=L.polyline([],{color:"#d9342b",weight:2,dashArray:"3 5"});
   map.on("dragstart zoomstart",e=>{if(!map._auto)follow=false});}
- me.setLatLng(here);
+ me.setLatLng(here);miniUpdate(here,target);
  const st2=[...ST].reverse().find(s=>s.km<=km+0.3),nx=ST.find(s=>s.km>km+0.3);
  let text=`いまは<b>${nx?(st2?st2.name+"〜"+nx.name+"の間":nx.name+"の手前"):"終点付近"}</b>です。`;
  if(target){const v=at(target.km),o=OBJ[target.t]||target.p,d=target.km-km,side=target.s==="A"?"左の窓":target.s==="E"?"右の窓":"";
