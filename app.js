@@ -1,4 +1,4 @@
-const VER="2026.12.30.11";
+const VER="2026.12.30.12";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -132,6 +132,13 @@ $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
   const why=age>8&&fix.v>60?"GPSが途切れました（トンネルかも）。":sunAlt(Date.now(),fix.lat,fix.lon)<-4?"外は暗くなりました。":"";
   render(km,fix.v,note,why)},1000)};
 $("voice").onclick=()=>{voice=!voice;$("voice").textContent=voice?"読み上げ ON":"読み上げ OFF";$("voice").classList.toggle("on",voice);say("読み上げを始めます")};
+// 実際に見えた場所を記録して、タイミングのズレを直す材料にする
+let saws=[];try{saws=JSON.parse(localStorage.getItem("saws")||"[]")}catch(e){}
+function sawShow(){$("sawbox").hidden=!saws.length;$("sawn").textContent=`記録 ${saws.length}件`}
+$("saw").onclick=()=>{if(!fix)return;const d=new Date();saws.push(`${d.getMonth()+1}/${d.getDate()} ${d.toTimeString().slice(0,8)} 表示=${$("title").textContent} ${fix.lat.toFixed(5)},${fix.lon.toFixed(5)} km=${fix.km.toFixed(2)} ${Math.round(fix.v)}km/h 測位から${Math.round((Date.now()-fix.t)/1000)}秒`);
+ try{localStorage.setItem("saws",JSON.stringify(saws))}catch(e){}sawShow();navigator.vibrate&&navigator.vibrate(80);$("saw").textContent="記録しました";setTimeout(()=>$("saw").textContent="👀 いま見えた！（ズレを記録）",1500)};
+$("sawcopy").onclick=async()=>{try{await navigator.clipboard.writeText(saws.join("\n"));$("sawcopy").textContent="コピーしました"}catch(e){prompt("長押しでコピーしてください",saws.join(" / "))}};
+sawShow();setInterval(()=>{$("saw").hidden=!(mode==="gps"&&fix&&$("gps").classList.contains("on"))},1000);
 $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body(s)}${photo(s)}</div>`).join("");
 // 写真は先に保存しておく（圏外でも見られるように）
 if(window.caches)caches.open("mado-img").then(async c=>{for(const p of Object.values(PHOTOS)){try{if(!await c.match(p[0]))await c.add(new Request(p[0],{mode:"cors"}))}catch(e){}}});

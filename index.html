@@ -67,6 +67,8 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <main>
 <div id="inside" class="card" hidden></div>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
+<div class="row"><button id="saw" hidden>👀 いま見えた！（ズレを記録）</button></div>
+<div id="sawbox" class="m" hidden><span id="sawn"></span> <button id="sawcopy">記録をコピー</button></div>
 <div id="status" class="m">進行方向の右側がE席、左側がA席です。</div>
 <div class="row"><select id="myseat" aria-label="座っている席"><option value="">席を選ぶ</option><option value="A">A席（左の窓側）</option><option value="B">B席</option><option value="C">C席（左の通路側）</option><option value="D">D席（右の通路側）</option><option value="E">E席（右の窓側）</option></select></div>
 <div id="train" class="m"></div>
