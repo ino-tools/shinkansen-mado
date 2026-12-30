@@ -1,4 +1,4 @@
-const VER="2026.12.30.3";
+const VER="2026.12.30.4";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -11,7 +11,7 @@ const SIDE={E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const body=s=>`<span class="tag">${SIDE[s.s]}</span><div class="big">${esc(s.t)}</div><div>${esc(s.b)}</div>${s.n?`<div class="note">${esc(s.n)}</div>`:""}${s.u?`<div class="m"><a href="${s.u}" target="_blank" rel="noopener">出典</a></div>`:""}`;
 let voice=false,spoken=new Set(),shown="";
-function say(t){if(!voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.speak(u)}
+function say(t){if(!voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
 let car="",ii=0,manual=false,inT=false,itimer;
 const items=()=>INSIDE.filter(x=>!x.c||x.c===car);
 const inBody=x=>`${x.c?`<span class="tag">N700${x.c}</span>`:""}<div class="big">${esc(x.t)}</div><div>${esc(x.b)}</div><div class="m"><a href="${x.u}" target="_blank" rel="noopener">出典</a></div>`;
@@ -53,7 +53,9 @@ function render(km,speed,note){
   if(sec<75&&!spoken.has(up.t)){spoken.add(up.t);say(`まもなく、${up.s==="E"?"右側に":up.s==="A"?"左側に":""}${up.t}。${up.b}`);navigator.vibrate&&navigator.vibrate(200)}}
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
-function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();shown="";view();inT=false;showInside();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
+const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
+function clearView(){shown="";inT=false;showInside();view();$("now").className="card";$("now").innerHTML='<span class="m">ここに今の見どころが出ます</span>';$("next").hidden=true}
+function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
  timer=setInterval(()=>{if(playing){dkm=Math.min(END,dkm+270/3600*10*0.5);$("pos").value=dkm/END*1000}render(dkm,270,"体験中（10倍速）")},500)};
@@ -63,13 +65,13 @@ $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
  if(!navigator.geolocation){$("status").textContent="この端末では位置情報が使えません";return}
  $("status").textContent="位置を取得中…";
  watch=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>2000)return;const r=project([p.coords.latitude,p.coords.longitude]);
-  if(r.off>5){fix=null;$("status").textContent=`路線から約${Math.round(r.off)}km離れています（体験モードをお試しください）`;return}
+  if(r.off>5){fix=null;clearView();$("status").textContent=`路線から約${Math.round(r.off)}km離れています（体験モードをお試しください）`;return}
   const now=Date.now();let v=p.coords.speed!=null?p.coords.speed*3.6:(fix?(r.km-fix.km)/((now-fix.t)/3600000):0);
   fix={km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
   e=>{$("status").textContent=e.code===1?"位置情報が許可されていません。端末の設定で許可してください":"GPSを受信できません"},{enableHighAccuracy:true,maximumAge:1000});
  timer=setInterval(()=>{if(!fix)return;const age=(Date.now()-fix.t)/1000;
-  // トンネル中は直前の速度で推定（次の駅より先へは進めない）
-  let km=fix.km,note="GPS受信中";if(age>5){const lim=(ST.find(s=>s.km>fix.km+0.5)||{km:END}).km;km=Math.min(lim,fix.km+fix.v*Math.min(age,600)/3600);note="位置を推定中"}
+  // トンネル中は直前の速度で推定（のぞみの停車駅より先へは進めない。通過駅では止めない）
+  let km=fix.km,note="GPS受信中";if(age>5){const lim=(ST.find(s=>STOPS.includes(s.name)&&s.km>fix.km+0.5)||{km:END}).km;km=Math.min(lim,fix.km+fix.v*Math.min(age,600)/3600);note="位置を推定中"}
   render(km,fix.v,note)},1000)};
 $("voice").onclick=()=>{voice=!voice;$("voice").textContent=voice?"読み上げ ON":"読み上げ OFF";$("voice").classList.toggle("on",voice);say("読み上げを始めます")};
 $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body(s)}</div>`).join("");
@@ -89,6 +91,8 @@ async function update(){const btn=$("doupd");btn.disabled=true;btn.textContent="
   if(window.caches){const c=await caches.open("mado-app");
    // スクリプトは版つきの新しいURLにする（ブラウザ内の古い控えを使わせない）
    for(const [f,r] of got){if(f.endsWith(".js"))await c.put(f+"?u="+latest,r);else if(f==="./"||f==="index.html"){const h=(await r.text()).replace(/src="(data|app)\.js[^"]*"/g,`src="$1.js?u=${latest}"`);await c.put(f,new Response(h,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}else await c.put(f,r)}}
+  // 保存の仕組みが使えないブラウザでも切り替わるよう、元のURLも取り直す
+  await Promise.all(FILES.map(f=>fetch(f,{cache:"reload"}).catch(()=>{})));
   location.reload()
  }catch(e){btn.disabled=false;btn.textContent="更新する";$("newtext").textContent="更新できませんでした。電波の良い所でもう一度試してください"}}
 $("upd").onclick=()=>check(true);$("doupd").onclick=update;
