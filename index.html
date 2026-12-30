@@ -60,6 +60,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 #minibig{position:absolute;top:4px;right:4px;z-index:800;padding:3px 8px;font-size:12px;width:auto;min-height:0;background:#fff;color:#0d1b3d;border-radius:8px}
 #minig{display:none;text-align:center;padding:8px;font-size:14px;color:var(--ao)}
 #mini.big{width:calc(100vw - 16px);max-width:560px}#mini.big #minimap{height:55vh}#mini.big #minicap{font-size:14px}#mini.big #minig{display:block}
+.train-ico{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #1746a2;border-radius:50%;font-size:19px;line-height:1;box-shadow:0 2px 6px #0007}
 </style></head><body>
 <header><h1>車窓ガイド</h1><span>名古屋 → 博多（試作）</span></header>
 <div id="newver" class="card" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
@@ -73,7 +74,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <div id="tunbox" class="card" hidden></div>
 <div id="inside" class="card" hidden></div>
 <div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
-<div id="mapbox" class="card" hidden><div id="maptext"></div><div id="map" style="height:320px;border-radius:10px;margin:8px 0;z-index:0"></div><div class="m">青丸が今の位置、赤丸が目印、黄色の丸が見えるあたり（目安）。地図は電波が必要です。</div><div class="row"><button id="mapme">今の位置と目印を表示</button></div></div>
+<div id="mapbox" class="card" hidden><div id="maptext"></div></div>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
 <div class="row"><button id="saw" hidden>👀 いま見えた！（ズレを記録）</button></div>
 <div id="sawbox" class="m" hidden><span id="sawn"></span> <button id="sawcopy">記録をコピー</button></div>
@@ -92,4 +93,4 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
 <p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
 </main>
-<script src="leaflet.js"></script><script src="data.js?v=2026.12.30.20"></script><script src="app.js?v=2026.12.30.20"></script></body></html>
+<script src="leaflet.js"></script><script src="data.js?v=2026.12.30.21"></script><script src="app.js?v=2026.12.30.21"></script></body></html>
