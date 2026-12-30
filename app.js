@@ -1,4 +1,4 @@
-const VER="2026.12.30.25";
+const VER="2026.12.30.26";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -193,7 +193,7 @@ $("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body
 if(window.caches)caches.open("mado-img").then(async c=>{for(const p of Object.values(PHOTOS)){try{if(!await c.match(p[0]))await c.add(new Request(p[0],{mode:"cors"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="gps")awake()});
 $("ver").textContent="使用中ver "+VER;
-const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png","leaflet.js","leaflet.css","nippo.js"];
+const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png","leaflet.js","leaflet.css","nippo.js","photos.js"];
 let latest=VER;
 async function check(byHand){try{
   const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;latest=(await r.json()).version;
