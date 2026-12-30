@@ -1,4 +1,4 @@
-const VER="2026.12.30.5";
+const VER="2026.12.30.6";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -9,6 +9,8 @@ SPOTS.forEach(s=>{s.km=project(s.p).km;s.end=s.e?project(s.e).km:s.km+1.5});SPOT
 const ST=STATIONS.map(s=>({name:s[0],food:s[3],km:project([s[1],s[2]]).km}));
 const SIDE={E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"豆知識"};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const credit=p=>`撮影：${p[4]}　<a href="${p[1]}" target="_blank" rel="noopener">${esc(p[2])} / ${p[3]}</a>`;
+const photo=s=>{const p=PHOTOS[s.t];return p?`<figure><img src="${p[0]}" crossorigin="anonymous" loading="lazy" alt="${esc(s.t)}の写真" onerror="this.parentNode.hidden=true"><figcaption><b>どう見える？</b> ${esc(p[5])}<span>${credit(p)}</span></figcaption></figure>`:""};
 const body=s=>`<span class="tag">${SIDE[s.s]}</span><div class="big">${esc(s.t)}</div><div>${esc(s.b)}</div>${s.n?`<div class="note">${esc(s.n)}</div>`:""}${s.u?`<div class="m"><a href="${s.u}" target="_blank" rel="noopener">出典</a></div>`:""}`;
 let voice=false,spoken=new Set(),shown="";
 function say(t){if(!voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -46,7 +48,9 @@ function scene(k){
   g+=art[k]||[[70,40,60],[116,30,96],[152,46,44],[206,28,78],[240,54,52]].map(([x,w,hh])=>`<rect x="${x}" y="${326-hh}" width="${w}" height="${hh}" fill="#2b4580"/>`).join("");
   g+=`<path d="M0 322Q90 310 190 324T360 318V520H0Z" fill="${night?"#171a45":"#1d3670"}"/><path d="M0 356Q120 342 230 358T360 352V520H0Z" fill="#132856"/><path class="run" d="M0 346H360" stroke="#ffffff55" stroke-width="2" stroke-dasharray="50 70"/></g>`}
  return `<svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMid slice">${g}</svg>`}
-function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";$("win").innerHTML=scene(k);document.body.classList.toggle("tun",k==="tunnel");
+function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=s&&PHOTOS[s.t];$("win").innerHTML=p?`<img src="${p[0]}" crossorigin="anonymous" alt="" style="object-position:${p[6]}">`:scene(k);$("hero").classList.toggle("photo",!!p);
+ $("cap").innerHTML=p?credit(p):s?"イラストはイメージです":"";
+ if(p)$("win").firstChild.onerror=()=>{$("win").innerHTML=scene(k);$("hero").classList.remove("photo");$("cap").textContent="写真を読み込めないため、イラストを表示しています"};document.body.classList.toggle("tun",k==="tunnel");
  $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";
  $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=s.s==="A"?"左の窓（A席側）":s.s==="E"?"右の窓（E席側）":s.s==="T"?"トンネル":"この辺りの話"}}
 view();
@@ -64,8 +68,8 @@ function render(km,speed,note){
  const key=target?target.t+(cur?1:0):"-";
  if(key!==shown){shown=key;view(target);
   $("now").hidden=!target&&!(st&&st.food);
-  $("now").innerHTML=(target?body(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
- $("hero").className=cur?"now":soon?"soon":"";
+  $("now").innerHTML=(target?body(target)+photo(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
+ $("hero").classList.toggle("now",!!cur);$("hero").classList.toggle("soon",!!soon);
  const see=target&&(target.s==="E"||target.s==="A"),tun=target&&target.s==="T";
  $("when").textContent=!target?"この先の見どころはありません":cur?(see?"いま見えています":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
@@ -78,7 +82,7 @@ function render(km,speed,note){
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
 const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
-function clearView(){shown="";inT=false;showInside();view();$("hero").className="";$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
+function clearView(){shown="";inT=false;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
@@ -98,7 +102,9 @@ $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
   let km=fix.km,note="GPS受信中";if(age>5){const lim=(ST.find(s=>STOPS.includes(s.name)&&s.km>fix.km+0.5)||{km:END}).km;km=Math.min(lim,fix.km+fix.v*Math.min(age,600)/3600);note="位置を推定中"}
   render(km,fix.v,note)},1000)};
 $("voice").onclick=()=>{voice=!voice;$("voice").textContent=voice?"読み上げ ON":"読み上げ OFF";$("voice").classList.toggle("on",voice);say("読み上げを始めます")};
-$("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body(s)}</div>`).join("");
+$("list").innerHTML=SPOTS.map(s=>`<div class="card${s.s==="T"?" tun":""}">${body(s)}${photo(s)}</div>`).join("");
+// 写真は先に保存しておく（圏外でも見られるように）
+if(window.caches)caches.open("mado-img").then(async c=>{for(const p of Object.values(PHOTOS)){try{if(!await c.match(p[0]))await c.add(new Request(p[0],{mode:"cors"}))}catch(e){}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="gps")awake()});
 $("ver").textContent="使用中ver "+VER;
 const FILES=["./","index.html","data.js","app.js","manifest.json","icon.png"];

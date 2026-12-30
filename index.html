@@ -24,6 +24,12 @@ main{padding:0 20px}
 #hero.soon #count{background:var(--ki);color:#0d1b3d;padding-top:12px}#hero.soon #bar{background:#0d1b3d33}#hero.soon #bar i{background:#0d1b3d}
 #hero.soon #when{font-size:20px;animation:blink 1s ease-in-out 3}@keyframes blink{50%{opacity:.25}}
 #hero.now #when{font-size:20px;color:var(--ki)}
+#win img{width:100%;height:100%;object-fit:cover}
+#hero.photo{height:auto;min-height:0;background:#0d1b3d}#hero.photo #win{position:relative;height:auto;aspect-ratio:4/3}
+#hero.photo #count{position:static;padding:12px 20px 12px;background:#0d1b3d}#hero.photo.soon #count{background:var(--ki)}
+#hero.photo #title{font-size:24px;max-height:240px;top:14px;right:14px}#hero.photo #side{top:14px;left:14px}
+#cap{font-size:10px;line-height:1.5;opacity:.75;margin-top:6px}#cap a{color:inherit}
+figure{margin:14px 0 0}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}figcaption{margin-top:8px}figcaption span{display:block;font-size:10px;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -54,7 +60,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <div id="win" aria-hidden="true"></div>
 <div id="side" hidden><b id="arrow"></b><span id="seat"></span></div>
 <h2 id="title" class="mincho">旅は車窓から</h2>
-<div id="count"><div id="when">下のボタンで案内が始まります</div><div id="eta"></div><div id="bar"><i></i></div></div>
+<div id="count"><div id="when">下のボタンで案内が始まります</div><div id="eta"></div><div id="bar"><i></i></div><div id="cap"></div></div>
 </section>
 <main>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>

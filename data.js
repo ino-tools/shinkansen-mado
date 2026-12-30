@@ -42,3 +42,142 @@ const INSIDE=[
 {c:"S",t:"天井の小さな黒い窓",b:"増やされた防犯カメラです。非常ボタンが扱われると、映像が指令所にも送られます。",u:TN2+'97259'},
 {c:"S",t:"リクライニングすると座面も沈む",b:"普通車でも、背もたれに合わせて座面が沈み込む作りです。",u:TN2+'78744/2'}
 ];
+
+// 写真（Wikimedia Commons）
+const PHOTOS={
+"名古屋城とビールのタンク": [
+"https://upload.wikimedia.org/wikipedia/commons/0/0b/Kirin_Brewery_in_Nagoya%2C_view_from_T%C5%8Dkaid%C5%8D_Shinkansen_%281967-05-08_by_Roger_W%29.jpg",
+"https://commons.wikimedia.org/wiki/File:Kirin_Brewery_in_Nagoya,_view_from_T%C5%8Dkaid%C5%8D_Shinkansen_(1967-05-08_by_Roger_W).jpg",
+"Roger W",
+"CC BY-SA 2.0",
+"新幹線の車窓（1967年）",
+"これは半世紀以上前の車窓。線路のすぐ先にキリンの工場が見えます。今の建物やタンクとは違います。",
+"50% 50%"
+],
+"清洲城": [
+"https://upload.wikimedia.org/wikipedia/commons/b/b9/Kiyosu_Castle.JPG",
+"https://commons.wikimedia.org/wiki/File:Kiyosu_Castle.JPG",
+"Oliver Mayer",
+"CC BY-SA 3.0",
+"地上（城の近く）",
+"黒い壁に重なる屋根の天守。車窓からは離れるぶん小さく、一瞬で通り過ぎます。",
+"50% 30%"
+],
+"伊吹山": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Mount_Ibuki_and_N700_Series_Shinkansen.jpg/960px-Mount_Ibuki_and_N700_Series_Shinkansen.jpg",
+"https://commons.wikimedia.org/wiki/File:Mount_Ibuki_and_N700_Series_Shinkansen.jpg",
+"kazu2011",
+"CC BY-SA 3.0",
+"線路の外（沿線）",
+"田畑の向こうに、どっしりした山が大きく広がります。冬は白い雪の山になります。",
+"50% 40%"
+],
+"彦根城": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Hikone_Castle%2C_%E5%BD%A6%E6%A0%B9%E5%9F%8E_%E5%A4%A9%E5%AE%88_-_panoramio.jpg/960px-Hikone_Castle%2C_%E5%BD%A6%E6%A0%B9%E5%9F%8E_%E5%A4%A9%E5%AE%88_-_panoramio.jpg",
+"https://commons.wikimedia.org/wiki/File:Hikone_Castle,_%E5%BD%A6%E6%A0%B9%E5%9F%8E_%E5%A4%A9%E5%AE%88_-_panoramio.jpg",
+"z tanuki",
+"CC BY 3.0",
+"地上（城内）",
+"天守を近くで見た姿。車窓からは丘の上の小さな白い点なので、早めに探してください。",
+"50% 30%"
+],
+"東寺の五重塔": [
+"https://upload.wikimedia.org/wikipedia/commons/e/ee/Toji-temple-kyoto.jpg",
+"https://commons.wikimedia.org/wiki/File:Toji-temple-kyoto.jpg",
+"Wikimedia Commons 投稿者",
+"CC BY-SA 3.0",
+"地上（境内付近）",
+"黒っぽい五重の塔。街並みの上に突き出るので、見つけやすい形です。",
+"50% 30%"
+],
+"鳥飼車両基地": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Torikai_Rail_Yard_from_Tokaido_Shinkansen_window_view.jpg/960px-Torikai_Rail_Yard_from_Tokaido_Shinkansen_window_view.jpg",
+"https://commons.wikimedia.org/wiki/File:Torikai_Rail_Yard_from_Tokaido_Shinkansen_window_view.jpg",
+"Indiana jo",
+"CC BY-SA 4.0",
+"新幹線の車窓",
+"たくさんの線路に新幹線が並ぶ、実際の車窓からの眺めです。",
+"50% 50%"
+],
+"六甲トンネル（約16km）": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Rokko_Tunnel_02.jpg/960px-Rokko_Tunnel_02.jpg",
+"https://commons.wikimedia.org/wiki/File:Rokko_Tunnel_02.jpg",
+"ノボホショコロトソ",
+"CC BY 4.0",
+"外からトンネルの入口",
+"車内からは見られない入口の姿。ここに入ると長い暗闇が続きます。",
+"50% 60%"
+],
+"新神戸駅の下は名水の里": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/%E6%96%B0%E7%A5%9E%E6%88%B8%E9%A7%85.jpg/960px-%E6%96%B0%E7%A5%9E%E6%88%B8%E9%A7%85.jpg",
+"https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%A5%9E%E6%88%B8%E9%A7%85.jpg",
+"Route171",
+"CC BY-SA 3.0",
+"駅の外",
+"山のすぐ手前にある新神戸駅。背後の緑が六甲の山です。",
+"50% 50%"
+],
+"明石城の櫓": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Akashi_Castle_20200623.jpg/960px-Akashi_Castle_20200623.jpg",
+"https://commons.wikimedia.org/wiki/File:Akashi_Castle_20200623.jpg",
+"KishujiRapid",
+"CC BY-SA 4.0",
+"地上（公園）",
+"石垣の左右に白い櫓が1つずつ。この「2つ並び」が目印です。",
+"50% 50%"
+],
+"姫路城": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/View_of_Himeji_Castle_from_Himeji_Station_2025.jpg/960px-View_of_Himeji_Castle_from_Himeji_Station_2025.jpg",
+"https://commons.wikimedia.org/wiki/File:View_of_Himeji_Castle_from_Himeji_Station_2025.jpg",
+"ノボホショコロトソ",
+"CC BY 4.0",
+"姫路駅",
+"大通りのまっすぐ先に白い城。駅を通る前後の短い間が勝負です。",
+"50% 50%"
+],
+"福山城": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Fushimi-Yagura_of_Fukuyama_Castle_from_platform_of_Fukuyama_Station_%28Sanyo_Shinkansen%29.jpg/960px-Fushimi-Yagura_of_Fukuyama_Castle_from_platform_of_Fukuyama_Station_%28Sanyo_Shinkansen%29.jpg",
+"https://commons.wikimedia.org/wiki/File:Fushimi-Yagura_of_Fukuyama_Castle_from_platform_of_Fukuyama_Station_(Sanyo_Shinkansen).jpg",
+"そらみみ",
+"CC BY-SA 4.0",
+"福山駅の新幹線ホーム",
+"ホームから見た石垣と櫓。驚くほど近くにあります。",
+"50% 40%"
+],
+"城跡の上の駅・三原": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Mihara_Station_from_site_of_Tenshu_of_Mihara_Castle_2.jpg/960px-Mihara_Station_from_site_of_Tenshu_of_Mihara_Castle_2.jpg",
+"https://commons.wikimedia.org/wiki/File:Mihara_Station_from_site_of_Tenshu_of_Mihara_Castle_2.jpg",
+"そらみみ",
+"CC BY-SA 4.0",
+"三原城の天主台跡",
+"城跡から見た三原駅。駅と石垣が隣り合っています。",
+"50% 50%"
+],
+"マツダスタジアム": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/MAZDA_Zoom-Zoom_Stadium_Hiroshima_from_the_Shinkansen.jpg/960px-MAZDA_Zoom-Zoom_Stadium_Hiroshima_from_the_Shinkansen.jpg",
+"https://commons.wikimedia.org/wiki/File:MAZDA_Zoom-Zoom_Stadium_Hiroshima_from_the_Shinkansen.jpg",
+"m-louis",
+"CC BY-SA 2.0",
+"新幹線の車窓",
+"照明塔と赤いスタンドが目印。実際の車窓からの眺めです。",
+"50% 50%"
+],
+"阪急が先に走った新幹線の線路": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Hankyu-Kyoto_line_on_Tokaido_Shinkansen_Bi_01.jpg/960px-Hankyu-Kyoto_line_on_Tokaido_Shinkansen_Bi_01.jpg",
+"https://commons.wikimedia.org/wiki/File:Hankyu-Kyoto_line_on_Tokaido_Shinkansen_Bi_01.jpg",
+"ウィキ新幹線画像プロジェクト参加中年男",
+"CC BY-SA 4.0",
+"地上（高架の下）",
+"新幹線の高架と、あずき色の阪急電車。車窓では阪急の電車を探してください。",
+"50% 60%"
+],
+"新関門トンネル（約18.7km）": [
+"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Shin-Kanmon_Tunnel_Shin-SHimonoseki.JPG/960px-Shin-Kanmon_Tunnel_Shin-SHimonoseki.JPG",
+"https://commons.wikimedia.org/wiki/File:Shin-Kanmon_Tunnel_Shin-SHimonoseki.JPG",
+"Bsx",
+"CC BY-SA 3.0",
+"新下関駅",
+"新下関から見たトンネル。ここから海の下へ向かいます。",
+"50% 50%"
+]
+};
