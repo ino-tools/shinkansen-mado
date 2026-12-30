@@ -55,6 +55,11 @@ h2{font-size:16px;margin:26px 0 4px;letter-spacing:.08em}
 #route span{position:absolute;top:14px}
 details summary{font-weight:600;cursor:pointer}details .card{padding:12px 0;margin:0;border-radius:0;border-bottom:1px solid var(--line)}
 input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var(--ki);margin:0 20px 10px}[hidden]{display:none!important}
+#mini{position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 8px);right:8px;width:150px;background:var(--card);border:2px solid #fff;border-radius:12px;box-shadow:0 6px 20px #0005;overflow:hidden}
+#mini[hidden]{display:none}#minimap{height:140px}#minicap{font-size:11px;line-height:1.35;padding:3px 6px;color:var(--ink)}
+#minibig{position:absolute;top:4px;right:4px;z-index:800;padding:3px 8px;font-size:12px;width:auto;min-height:0;background:#fff;color:#0d1b3d;border-radius:8px}
+#minig{display:none;text-align:center;padding:8px;font-size:14px;color:var(--ao)}
+#mini.big{width:calc(100vw - 16px);max-width:560px}#mini.big #minimap{height:55vh}#mini.big #minicap{font-size:14px}#mini.big #minig{display:block}
 </style></head><body>
 <header><h1>車窓ガイド</h1><span>名古屋 → 博多（試作）</span></header>
 <div id="newver" class="card" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
@@ -67,6 +72,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <main>
 <div id="tunbox" class="card" hidden></div>
 <div id="inside" class="card" hidden></div>
+<div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
 <div id="mapbox" class="card" hidden><div id="maptext"></div><div id="map" style="height:320px;border-radius:10px;margin:8px 0;z-index:0"></div><div class="m">青い丸が今の位置、黄色の丸が見えるあたり、赤い丸が対象の場所（目安）。地図は電波が必要です。</div><div class="row"><button id="mapme">今の位置に戻る</button><button id="mapall">全体を見る</button></div></div>
 <div class="row main"><button id="gps">GPSで開始</button><button id="demo">体験モード</button><button id="voice">読み上げ OFF</button></div>
 <div class="row"><button id="saw" hidden>👀 いま見えた！（ズレを記録）</button></div>
