@@ -1,4 +1,4 @@
-const VER="2026.12.30.4";
+const VER="2026.12.30.5";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -21,40 +21,64 @@ function showInside(){const on=manual||inT,box=$("inside");if(!on){box.hidden=tr
 $("dark").onclick=()=>{manual=!manual;$("dark").classList.toggle("on",manual);$("dark").textContent=manual?"明るくなった（閉じる）":"暗くなった（車内を見る）";showInside()};
 $("car").onchange=e=>{car=e.target.value;ii=0;showInside()};
 $("inlist").innerHTML=INSIDE.map(x=>`<div class="card">${inBody(x)}</div>`).join("");
-const KIND={"名古屋城とビールのタンク":"tank","清洲城":"castle","彦根城":"castle","明石城の櫓":"castle","姫路城":"castle","福山城":"castle","城跡の上の駅・三原":"castle","伊吹山":"mount","山の中のトトロ岩":"mount","東寺の五重塔":"pagoda","周南コンビナート":"tank","福岡空港の飛行機":"plane"};
+const KIND={"名古屋城とビールのタンク":"tank","清洲城":"castle","彦根城":"castle","明石城の櫓":"castle","姫路城":"castle","福山城":"castle","城跡の上の駅・三原":"castle","伊吹山":"mount","山の中のトトロ岩":"mount","東寺の五重塔":"pagoda","周南コンビナート":"factory","マツダスタジアム":"stadium","阪急が先に走った新幹線の線路":"train","鳥飼車両基地":"train","福岡空港の飛行機":"plane"};
 // 車窓のイラスト
-function scene(k){const night=k==="tunnel";let g=`<rect width="360" height="170" fill="${night?"#070a18":"url(#sky)"}"/>`;
- if(night){for(let x=20;x<360;x+=95)g+=`<rect x="${x}" y="46" width="42" height="7" rx="3.5" fill="#ffc94d" opacity=".9"/><rect x="${x-34}" y="47" width="34" height="5" fill="#ffc94d" opacity=".18"/>`;
-  g+='<path d="M0 135H360M0 150H360" stroke="#ffffff22" stroke-width="2"/>'}
- else{g+='<circle cx="295" cy="42" r="17" fill="#ffe3a1"/><path d="M0 128Q70 92 140 118T290 108T360 116V170H0Z" fill="#2c4a86"/>';
-  const art={mount:'<path d="M70 140L180 45l110 95Z" fill="#48639f"/><path d="M155 67l25-22 25 22-12-4-12 9-12-9Z" fill="#f5f7fc"/>',
-  castle:'<path d="M135 135h90l-8-24h-74Z" fill="#8d99b8"/><path d="M150 111h60V92h-60Z M162 82h36V68h-36Z" fill="#f5f7fc"/><path d="M135 94l45-14 45 14Z M150 70l30-18 30 18Z" fill="#33406b"/>',
-  pagoda:[0,1,2,3,4].map(i=>`<path d="M${150+i*4} ${126-i*18}h${60-i*8}l-9-9h${-(42-i*8)}Z" fill="#101a3a"/><rect x="${166+i*2}" y="${126-i*18}" width="${28-i*4}" height="10" fill="#101a3a"/>`).join("")+'<path d="M180 45V22" stroke="#101a3a" stroke-width="3"/>',
-  tank:[95,150,205].map(x=>`<rect x="${x}" y="72" width="42" height="68" rx="8" fill="#e6a93a"/><rect x="${x}" y="68" width="42" height="18" rx="9" fill="#f5f7fc"/>`).join(""),
-  plane:'<path d="M100 72l92-6 34-34h13l-18 34 36-2 13-17h9l-7 27-45 6-5 30h-13l-12-29-78-2q-30-5-19-7Z" fill="#f5f7fc"/>'};
-  g+=art[k]||'<path d="M120 140V98h22v42Zm30 0V80h28v60Zm36 0v-30h24v30Zm30 0V92h20v48Z" fill="#8d99b8"/>';
-  g+='<path d="M0 140Q120 128 220 142T360 138V170H0Z" fill="#1c2f5e"/><path d="M0 158H360" stroke="#dfe5f2" stroke-width="3"/>'}
- return `<svg viewBox="0 0 360 170"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7fd6"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient></defs>${g}<path d="M40 0H95L35 170H0V120Z" fill="#fff" opacity=".07"/></svg>`}
-function view(s){$("win").innerHTML=scene(!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town");$("sA").className=s&&s.s==="A"?"lit":"";$("sE").className=s&&s.s==="E"?"lit":""}
+const roof=(cx,y,w,c)=>`<path d="M${cx-w/2-12} ${y+3}Q${cx-w/2+4} ${y-2} ${cx-w/2+14} ${y-15}H${cx+w/2-14}Q${cx+w/2-4} ${y-2} ${cx+w/2+12} ${y+3}Z" fill="${c}"/>`;
+function scene(k){
+ const night=k==="factory";
+ let g=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${night?'<stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="#5b4a86"/>':'<stop offset="0" stop-color="#173a82"/><stop offset=".55" stop-color="#6c93d8"/><stop offset="1" stop-color="#f6dcc4"/>'}</linearGradient></defs>`;
+ if(k==="tunnel"){g+='<rect width="360" height="460" fill="#04060f"/>';
+  for(let i=1;i<6;i++){const s=i*i*13+20;g+=`<path d="M${180-s} ${250+s*.6}V${250}A${s} ${s} 0 0 1 ${180+s} 250V${250+s*.6}" fill="none" stroke="#8fb0ff" stroke-opacity="${.08+i*.04}" stroke-width="2"/>`}
+  g+='<path class="run" d="M0 170H360M0 190H360" stroke="#f5c518" stroke-width="5" stroke-dasharray="40 80"/>'}
+ else{
+  g+=`<rect width="360" height="460" fill="url(#sky)"/><g transform="translate(0 -44)"><circle cx="92" cy="176" r="34" fill="${night?"#e9e6ff":"#fff3d6"}"/>
+  <path d="M0 278L60 236L112 262L190 214L262 266L318 240L360 258V330H0Z" fill="#7f96c9" opacity=".65"/>
+  <path d="M0 296Q60 262 128 288T262 280T360 290V340H0Z" fill="#3d5a9a"/>`;
+  const art={
+  mount:'<path d="M40 326L158 176Q180 156 202 176L330 326Z" fill="#2b4580"/><path d="M129 213L158 176Q180 156 202 176L233 214L214 207L200 223L181 205L163 224L148 208Z" fill="#fff"/>',
+  castle:`<path d="M106 326L126 290H234L254 326Z" fill="#6d7694"/><path d="M118 310H242M140 290L132 326M180 290V326M220 290L228 326" stroke="#0d1b3d55"/><rect x="132" y="262" width="96" height="28" fill="#fff"/>${roof(180,262,100,"#33415f")}<rect x="146" y="226" width="68" height="24" fill="#fff"/>${roof(180,226,72,"#33415f")}<rect x="160" y="194" width="40" height="20" fill="#fff"/>${roof(180,194,44,"#33415f")}<path d="M166 180q-4-10 4-12M194 180q4-10-4-12" stroke="#f5c518" stroke-width="3" fill="none"/>`+[145,165,188,208].map(x=>`<rect x="${x}" y="270" width="7" height="10" fill="#33415f"/>`).join(""),
+  pagoda:[0,1,2,3,4].map(i=>`<rect x="${164+i*2}" y="${298-i*30}" width="${32-i*4}" height="22" fill="#0d1b3d"/>${roof(180,300-i*30,66-i*8,"#0d1b3d")}`).join("")+'<rect x="156" y="300" width="48" height="28" fill="#0d1b3d"/><path d="M180 165V124M174 134H186M174 143H186M174 152H186" stroke="#0d1b3d" stroke-width="3"/>',
+  tank:[88,151,214].map(x=>`<rect x="${x}" y="222" width="54" height="104" rx="6" fill="#e9a92b"/><rect x="${x+38}" y="232" width="10" height="94" fill="#00000018"/><path d="M${x-3} 236v-12q2-14 16-10q6-14 20-7q18-8 23 9q6 8 1 20q-7 8-14 0q-6 9-14 1q-7 8-14 0q-10 9-18-1Z" fill="#fff"/>`).join(""),
+  plane:'<g transform="translate(40 150) rotate(-7)"><path d="M10 62Q4 46 40 44H238q34 4 40 18q-10 14-42 14H44Q16 74 10 62Z" fill="#fff"/><path d="M34 46L14 4H38L74 46ZM120 66L96 130H122L176 66Z" fill="#dfe6f5"/>'+[...Array(11)].map((_,i)=>`<circle cx="${92+i*13}" cy="58" r="3" fill="#173a82"/>`).join("")+'</g>',
+  factory:[70,112,240,272].map((x,i)=>`<rect x="${x}" y="${196+i%2*30}" width="14" height="${130-i%2*30}" fill="#0d1433"/><circle cx="${x+7}" cy="${190+i%2*30}" r="4" fill="#ff8a5c"/>`).join("")+'<rect x="60" y="272" width="240" height="56" fill="#0d1433"/><circle cx="150" cy="272" r="30" fill="#0d1433"/><circle cx="210" cy="272" r="24" fill="#0d1433"/>'+[...Array(30)].map((_,i)=>`<rect x="${68+i%15*15}" y="${286+(i>14)*18}" width="4" height="4" fill="#ffd66b"/>`).join(""),
+  stadium:'<path d="M76 326L92 262Q180 232 268 262L284 326Z" fill="#c8334a"/><path d="M92 262Q180 290 268 262Q180 232 92 262Z" fill="#4f9a5b"/>'+[86,274].map(x=>`<path d="M${x} 270V190" stroke="#0d1b3d" stroke-width="4"/><rect x="${x-18}" y="176" width="36" height="18" rx="3" fill="#fff"/>`).join(""),
+  train:'<path d="M20 306V276Q20 266 30 266H262Q316 268 344 306Z" fill="#fff"/><path d="M20 294H328" stroke="#173a82" stroke-width="6"/>'+[...Array(9)].map((_,i)=>`<rect x="${38+i*26}" y="274" width="16" height="10" rx="2" fill="#0d1b3d"/>`).join("")};
+  g+=art[k]||[[70,40,60],[116,30,96],[152,46,44],[206,28,78],[240,54,52]].map(([x,w,hh])=>`<rect x="${x}" y="${326-hh}" width="${w}" height="${hh}" fill="#2b4580"/>`).join("");
+  g+=`<path d="M0 322Q90 310 190 324T360 318V520H0Z" fill="${night?"#171a45":"#1d3670"}"/><path d="M0 356Q120 342 230 358T360 352V520H0Z" fill="#132856"/><path class="run" d="M0 346H360" stroke="#ffffff55" stroke-width="2" stroke-dasharray="50 70"/></g>`}
+ return `<svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMid slice">${g}</svg>`}
+function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";$("win").innerHTML=scene(k);document.body.classList.toggle("tun",k==="tunnel");
+ $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";
+ $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=s.s==="A"?"左の窓（A席側）":s.s==="E"?"右の窓（E席側）":s.s==="T"?"トンネル":"この辺りの話"}}
 view();
+function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
 function render(km,speed,note){
  $("dot").style.left=$("done").style.width=Math.min(100,km/END*100)+"%";
  const v=speed>60?speed:250;
- const cur=[...SPOTS].reverse().find(s=>km>=s.km-0.8&&km<=s.end);
- const up=SPOTS.find(s=>s.km-0.8>km);
+ const cur=[...SPOTS].reverse().find(s=>km>=s.km-0.3&&km<=s.end);
+ const ups=SPOTS.filter(s=>s.km-0.3>km);
+ const target=cur||ups[0];
  const st=ST.find(s=>s.km>km+0.3);
  $("status").textContent=`${note}　${Math.round(speed)}km/h　${st?`次は${st.name} 約${Math.round(st.km-km)}km`:"まもなく終点"}`;
  const t=!!(cur&&cur.s==="T");if(t!==inT){inT=t;showInside()}
- const key=cur?cur.t:"-"+(st&&st.name);
- if(key!==shown){shown=key;view(cur);$("now").className="card"+(cur&&cur.s==="T"?" tun":"");
-  $("now").innerHTML=cur?body(cur):`<span class="m">次の見どころまで少しお待ちください</span>${st&&st.food?`<div class="note">次の${st.name}の名物：${st.food}</div>`:""}`}
- $("next").hidden=!up;
- if(up){const sec=(up.km-km)/v*3600;$("next").innerHTML=`<div class="m">次は ${sec<90?"まもなく":"約"+Math.round(sec/60)+"分後"}・${SIDE[up.s]}</div><b>${esc(up.t)}</b>`;
-  if(sec<75&&!spoken.has(up.t)){spoken.add(up.t);say(`まもなく、${up.s==="E"?"右側に":up.s==="A"?"左側に":""}${up.t}。${up.b}`);navigator.vibrate&&navigator.vibrate(200)}}
+ const sec=target&&!cur?(target.km-km)/v*3600:0,soon=!cur&&target&&sec<=180;
+ const key=target?target.t+(cur?1:0):"-";
+ if(key!==shown){shown=key;view(target);
+  $("now").hidden=!target&&!(st&&st.food);
+  $("now").innerHTML=(target?body(target):"")+(st&&st.food?`<div class="m">次の${st.name}の名物：${st.food}</div>`:"")}
+ $("hero").className=cur?"now":soon?"soon":"";
+ const see=target&&(target.s==="E"||target.s==="A"),tun=target&&target.s==="T";
+ $("when").textContent=!target?"この先の見どころはありません":cur?(see?"いま見えています":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
+ $("eta").innerHTML=target&&!cur?clock(sec):"";
+ $("bar").firstChild.style.width=cur?"100%":soon?(1-sec/180)*100+"%":"0";
+ $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${s.s==="E"?"右の窓":s.s==="A"?"左の窓":s.s==="T"?"トンネル":"話"}</em></li>`).join("");
+ if(soon){const lead=target.s==="E"?"右側に":target.s==="A"?"左側に":"";
+  const tell=(id,text)=>{if(spoken.has(id))return;spoken.add(id);say(text);navigator.vibrate&&navigator.vibrate(200)};
+  if(sec<=45){spoken.add(target.t+"3");tell(target.t+"1",`まもなく、${lead}${target.t}。${target.b}`)}
+  else tell(target.t+"3",`もうすぐ、${lead}${target.t}${see?"が見えます":"です"}`)}
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
 const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
-function clearView(){shown="";inT=false;showInside();view();$("now").className="card";$("now").innerHTML='<span class="m">ここに今の見どころが出ます</span>';$("next").hidden=true}
+function clearView(){shown="";inT=false;showInside();view();$("hero").className="";$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
