@@ -1,4 +1,4 @@
-const VER="2026.12.30.19";
+const VER="2026.12.30.20";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -58,7 +58,7 @@ function scene(k){
 function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=s&&PHOTOS[s.t];$("win").innerHTML=p?`<img src="${p[0]}" crossorigin="anonymous" alt="" style="object-position:${p[6]}">`:scene(k);$("hero").classList.toggle("photo",!!p);
  $("cap").innerHTML=p?credit(p):s?"イラストはイメージです":"";
  if(p)$("win").firstChild.onerror=()=>{$("win").innerHTML=scene(k);$("hero").classList.remove("photo");$("cap").textContent="写真を読み込めないため、イラストを表示しています"};document.body.classList.toggle("tun",k==="tunnel");
- $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";$("title").classList.toggle("long",$("title").textContent.length>8);
+ $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";$("title").classList.toggle("long",!!p||$("title").textContent.length>8);
  $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s,s.t)}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
@@ -69,26 +69,31 @@ const OBJ={"山の頂上の岐阜城":[35.4339,136.7822],"山の上の丸い展�
 const at=km=>{let i=1;while(i<ROUTE.length-1&&cum[i]<km)i++;const t=Math.max(0,Math.min(1,(km-cum[i-1])/(cum[i]-cum[i-1])));return [0,1].map(k=>ROUTE[i-1][k]+(ROUTE[i][k]-ROUTE[i-1][k])*t)};
 let map,me,view1,obj,link,follow=true,mapState=null;
 // 右上の航空写真（国土地理院）。赤丸が目印、青丸が今の位置
-let mini,mme,mobj;
+let mini,mme,mobj,mline;const miniState={},mapSt={};
+// 目印が変わったとき・近づいたとき・点が画面から出るときだけ表示範囲を変える
+function frame(m,here,o,key,st,zoom){
+ const d=o?L.latLng(here).distanceTo(o):0,k=o?key+(d<4000?"/near":d<15000?"/mid":""):"-";
+ if(st.key===k&&m.getBounds().pad(-.05).contains(here))return;st.key=k;
+ m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]).pad(.15),{maxZoom:15,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
 function miniUpdate(here,target){
  const box=$("mini");box.hidden=false;
  const o=target?OBJ[target.t]||target.p:null;
- if(!mini){mini=L.map("minimap",{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,attributionControl:true}).setView(here,15);
+ if(!mini){mini=L.map("minimap",{zoomSnap:.25,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,attributionControl:true}).setView(here,15);
   mini.attributionControl.setPrefix(false);
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
   L.polyline(ROUTE,{color:"#fff",weight:2,opacity:.8,dashArray:"4 6"}).addTo(mini);
-  const dot=c=>L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:c,fillOpacity:1});mme=dot("#1746a2").addTo(mini);mobj=dot("#d9342b")}
- mme.setLatLng(here);const big=box.classList.contains("big");
- const near=o&&L.latLng(here).distanceTo(o)<(big?12000:4000);
- if(o){mobj.setLatLng(o).addTo(mini)}else mobj.remove();
- if(near)mini.fitBounds(L.latLngBounds([here,o]).pad(.25),{maxZoom:16,animate:false});else mini.setView(here,15,{animate:false});
- $("minicap").textContent=target?(near?"赤丸："+target.t:`青丸：今の位置／次は${target.t}`):"青丸：今の位置";
- const c=near?o:here;$("minig").href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0]},${c[1]}&zoom=16&basemap=satellite`}
-$("minibig").onclick=()=>{const big=$("mini").classList.toggle("big");$("minibig").textContent=big?"閉じる":"拡大";mini.invalidateSize();if(mapState)mapUpdate(...mapState)};
+  const dot=c=>L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:c,fillOpacity:1});mme=dot("#1746a2").addTo(mini);mobj=dot("#d9342b");mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
+ mme.setLatLng(here);
+ if(o){mobj.setLatLng(o).addTo(mini);mline.setLatLngs([here,o]).addTo(mini)}else{mobj.remove();mline.remove()}
+ frame(mini,here,o,target&&target.t,miniState,13);mme.bringToFront();
+ const d=o?L.latLng(here).distanceTo(o)/1000:0;
+ $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"青丸：今の位置";
+ const c=o||here;$("minig").href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0]},${c[1]}&zoom=16&basemap=satellite`}
+$("minibig").onclick=()=>{const big=$("mini").classList.toggle("big");$("minibig").textContent=big?"閉じる":"拡大";mini.invalidateSize();miniState.key=null;if(mapState)mapUpdate(...mapState)};
 function mapUpdate(km,target){
  mapState=[km,target];if(!window.L)return;$("mapbox").hidden=false;
  const here=mode==="gps"&&fix?[fix.lat,fix.lon]:at(km);
- if(!map){map=L.map("map",{zoomControl:true}).setView(here,12);
+ if(!map){map=L.map("map",{zoomSnap:.25,zoomControl:true}).setView(here,12);
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'}).addTo(map);
   L.polyline(ROUTE,{color:"#1746a2",weight:3,opacity:.5,dashArray:"6 6"}).addTo(map);
   const dot=c=>L.circleMarker(here,{radius:8,color:"#fff",weight:3,fillColor:c,fillOpacity:1});
@@ -99,13 +104,12 @@ function mapUpdate(km,target){
  let text=`いまは<b>${nx?(st2?st2.name+"〜"+nx.name+"の間":nx.name+"の手前"):"終点付近"}</b>です。`;
  if(target){const v=at(target.km),o=OBJ[target.t]||target.p,d=target.km-km,side=target.s==="A"?"左の窓":target.s==="E"?"右の窓":"";
   view1.setLatLng(v).addTo(map);
-  const far=L.latLng(v).distanceTo(o)>200;if(far){obj.setLatLng(o).addTo(map);link.setLatLngs([v,o]).addTo(map)}else{obj.remove();link.remove()}
+  const far=L.latLng(v).distanceTo(o)>200;obj.setLatLng(o).addTo(map);link.setLatLngs([here,o]).addTo(map);if(!far)view1.remove()
   text+=d>0.3?`<br>次の「${esc(target.t)}」は<b>約${d<10?d.toFixed(1):Math.round(d)}km先</b>${side?"、<b>"+side+"</b>":""}。`:`<br>「${esc(target.t)}」の<b>あたりです</b>${side?"（"+side+"）":""}。`}
  else{view1.remove();obj.remove();link.remove()}
  $("maptext").innerHTML=text;
- if(follow){map._auto=true;map.setView(here,map.getZoom(),{animate:false});map._auto=false}}
-$("mapme").onclick=()=>{follow=true;if(mapState){map._auto=true;map.setZoom(13,{animate:false});map._auto=false;mapUpdate(...mapState)}};
-$("mapall").onclick=()=>{follow=false;if(!mapState)return;const t=mapState[1],pts=[me.getLatLng()];if(t)pts.push(at(t.km),OBJ[t.t]||t.p);map._auto=true;map.fitBounds(L.latLngBounds(pts).pad(.3),{maxZoom:14,animate:false});map._auto=false};
+ if(follow)frame(map,here,target?OBJ[target.t]||target.p:null,target&&target.t,mapSt,13);me.bringToFront()}
+$("mapme").onclick=()=>{follow=true;mapSt.key=null;if(mapState)mapUpdate(...mapState)};
 // トンネル予告。入口の位置は駅からの目安
 const TNL=TUNNELS.map(t=>{const km=ST.find(s=>s.name===t[2]).km+t[3];const end=t[0]==="新関門"?ST.find(s=>s.name==="小倉").km-0.3:km+t[1]/1000;return {name:t[0],m:t[1],km,end,story:t[4],u:t[5]}}).sort((a,b)=>a.km-b.km);
 const len=m=>`約${(m/1000).toFixed(1)}km`;
@@ -163,7 +167,7 @@ function detect(km,speed){const s=ST.find(s=>Math.abs(s.km-km)<0.5);if(!s)return
  $("train").textContent="列車："+trainGuess()}
 function resetTrain(){stopped.clear();passed.clear();$("train").textContent="列車：GPSで開始すると推定します"}
 resetTrain();
-function clearView(){$("mini").hidden=true;$("tunbox").hidden=true;$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
+function clearView(){miniState.key=mapSt.key=null;$("mini").hidden=true;$("tunbox").hidden=true;$("mapbox").hidden=true;follow=true;shown="";auto="";closed=false;lastDark=0;showInside();view();$("hero").classList.remove("now","soon");$("when").textContent="下のボタンで案内が始まります";$("eta").innerHTML="";$("bar").firstChild.style.width="0";$("now").hidden=true;$("next").innerHTML=""}
 function stop(){resetTrain();clearInterval(timer);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;spoken.clear();clearView();$("gps").classList.remove("on");$("demo").classList.remove("on");$("demoBox").hidden=true}
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 $("demo").onclick=()=>{stop();mode="demo";$("demo").classList.add("on");$("demoBox").hidden=false;dkm=0;playing=true;$("play").textContent="⏸ 一時停止";
