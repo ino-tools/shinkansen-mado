@@ -1,13 +1,16 @@
-const VER="2026.12.30.27";
+const VER="2027.01.02.28";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
 for(let i=1;i<R.length;i++)cum[i]=cum[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);
 const END=cum[cum.length-1];
 function project(p){const q=xy(p);let best={off:1e9,km:0};for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i],dx=b[0]-a[0],dy=b[1]-a[1];let t=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));const off=Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy);if(off<best.off)best={off,km:cum[i-1]+t*(cum[i]-cum[i-1])}}return best}
-SPOTS.forEach(s=>{s.km=project(s.p).km;s.end=s.e?project(s.e).km:s.km+1.5});SPOTS.sort((a,b)=>a.km-b.km);
+// 上りは、見える区間の入口と出口が下りと逆になる
+SPOTS.forEach(s=>{const a=project(s.p).km,b=s.e?project(s.e).km:null;if(UP){s.km=b!=null?b:Math.max(0,a-1.5);s.end=a;if(s.e)s.o=s.o||s.e}else{s.km=a;s.end=b!=null?b:a+1.5}});SPOTS.sort((a,b)=>a.km-b.km);
 const ST=STATIONS.map(s=>({name:s[0],food:s[3],km:project([s[1],s[2]]).km}));
-const SIDE=LINE==="nippo"?{E:"右の窓",A:"左の窓","":"豆知識"}:{E:"右側（E席）",A:"左側（A席）",T:"トンネル小話","":"ご当地の豆知識"};
+// A席・E席の側は同じで、進む向きによって左右が入れ替わる
+const LR=UP?{A:"右",E:"左"}:{A:"左",E:"右"};
+const SIDE=LINE==="nippo"?{E:"右の窓",A:"左の窓","":"豆知識"}:{E:LR.E+"側（E席）",A:LR.A+"側（A席）",T:"トンネル小話","":"ご当地の豆知識"};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const credit=p=>`撮影：${p[4]}　<a href="${p[1]}" target="_blank" rel="noopener">${esc(p[2])} / ${p[3]}</a>`;
 const photo=s=>{const p=PHOTOS[s.t];return p?`<figure><img src="${p[0]}" crossorigin="anonymous" loading="lazy" alt="${esc(s.t)}の写真" onerror="this.parentNode.hidden=true"><figcaption><b>どう見える？</b> ${esc(p[5])}<span>${credit(p)}</span></figcaption></figure>`:""};
@@ -59,7 +62,7 @@ function view(s){const k=!s?"town":s.s==="T"?"tunnel":KIND[s.t]||"town";const p=
  $("cap").innerHTML=p?credit(p):s?"イラストはイメージです":"";
  if(p)$("win").firstChild.onerror=()=>{$("win").innerHTML=scene(k);$("hero").classList.remove("photo");$("cap").textContent="写真を読み込めないため、イラストを表示しています"};document.body.classList.toggle("tun",k==="tunnel");
  $("title").textContent=s?s.t.replace(/（.*）/,""):"旅は車窓から";$("title").classList.toggle("long",!!p||$("title").textContent.length>8);
- $("side").hidden=!s;if(s){$("arrow").textContent=s.s==="A"?"←":s.s==="E"?"→":"・";$("seat").textContent=sideText(s.s,s.t)}}
+ $("side").hidden=!s;if(s){$("arrow").textContent=LR[s.s]?(LR[s.s]==="左"?"←":"→"):"・";$("seat").textContent=sideText(s.s,s.t)}}
 view();
 function clock(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60);return m>=10?`<small>約</small>${m}<small>分</small>`:m?`${m}<small>分</small>${String(sec%60).padStart(2,"0")}<small>秒</small>`:`${sec}<small>秒</small>`}
 let famous=false;try{famous=localStorage.getItem("famous")==="1"}catch(e){}
@@ -100,11 +103,11 @@ function mapUpdate(km,target){
  miniUpdate(here,target,km);
  const st2=[...ST].reverse().find(s=>s.km<=km+0.3),nx=ST.find(s=>s.km>km+0.3);
  let text=`いまは<b>${nx?(st2?st2.name+"〜"+nx.name+"の間":nx.name+"の手前"):"終点付近"}</b>です。`;
- if(target){const d=target.km-km,side=target.s==="A"?"左の窓":target.s==="E"?"右の窓":"";
+ if(target){const d=target.km-km,side=LR[target.s]?LR[target.s]+"の窓":"";
   text+=d>0.3?`<br>次の「${esc(target.t)}」は<b>約${d<10?d.toFixed(1):Math.round(d)}km先</b>${side?"、<b>"+side+"</b>":""}。`:`<br>「${esc(target.t)}」の<b>あたりです</b>${side?"（"+side+"）":""}。`}
  $("maptext").innerHTML=text}
 // トンネル予告。入口の位置は駅からの目安
-const TNL=TUNNELS.map(t=>{const km=ST.find(s=>s.name===t[2]).km+t[3];const end=t[0]==="新関門"?ST.find(s=>s.name==="小倉").km-0.3:km+t[1]/1000;return {name:t[0],m:t[1],km,end,story:t[4],u:t[5]}}).sort((a,b)=>a.km-b.km);
+const TNL=TUNNELS.map(t=>{const down=n=>{const k=ST.find(s=>s.name===n).km;return UP?END-k:k};let km=down(t[2])+t[3],end=t[0]==="新関門"?down("小倉")-0.3:km+t[1]/1000;if(UP)[km,end]=[END-end,END-km];return {name:t[0],m:t[1],km,end,story:t[4],u:t[5]}}).sort((a,b)=>a.km-b.km);
 const len=m=>`約${(m/1000).toFixed(1)}km`;
 function tunnelUpdate(km,v){const i=TNL.findIndex(t=>t.end>km),t=TNL[i],box=$("tunbox");
  if(!t||t.km-km>v/60*6){box.hidden=true;return} // 6分前から
@@ -133,21 +136,21 @@ function render(km,speed,note,why){
  $("when").textContent=!target?"この先の見どころはありません":cur?(see?"このあたりで見えるはず":tun?"いまトンネルの中です":"いまこの辺りです"):soon?(see?"もうすぐ見えます":tun?"もうすぐトンネルです":"もうすぐこの辺りです"):(see?"次に見えるまで":"次の話まで");
  $("eta").innerHTML=target&&!cur?clock(sec):"";
  $("bar").firstChild.style.width=cur?"100%":soon?(1-sec/180)*100+"%":"0";
- $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${s.s==="E"?"右の窓":s.s==="A"?"左の窓":s.s==="T"?"トンネル":"豆知識"}</em></li>`).join("");
- if(soon){const lead=target.s==="E"?"右側に":target.s==="A"?"左側に":"";
+ $("next").innerHTML=ups.filter(s=>s!==target).slice(0,4).map(s=>`<li><time>約${Math.max(1,Math.round((s.km-km)/v*60))}分後</time><span>${esc(s.t)}</span><em>${LR[s.s]?LR[s.s]+"の窓":s.s==="T"?"トンネル":"豆知識"}</em></li>`).join("");
+ if(soon){const lead=LR[target.s]?LR[target.s]+"側に":"";
   const tell=(id,text)=>{if(spoken.has(id))return;spoken.add(id);say(text);navigator.vibrate&&navigator.vibrate(200)};
   if(sec<=45){spoken.add(target.t+"3");tell(target.t+"1",`まもなく、${lead}${target.t}。${target.b}`)}
   else tell(target.t+"3",`もうすぐ、${lead}${target.t}${see?"が見えます":"です"}`)}
 }
 let mode="",timer,watch,dkm=0,playing=true,fix=null,lock;
-const STOPS=["京都","新大阪","新神戸","岡山","広島","小倉","博多"];
+const STOPS=["名古屋","京都","新大阪","新神戸","岡山","広島","小倉","博多"];
 // 席は自分で入力。列車は停車・通過した駅から推定する
 let myseat="";try{myseat=localStorage.getItem("seat")||""}catch(e){}
 $("myseat").value=myseat;
 $("myseat").onchange=e=>{myseat=e.target.value;try{localStorage.setItem("seat",myseat)}catch(_){}shown=""};
 // 左右の区別がない豆知識のうち、窓から探せるもの
 const LOOK=["木曽三川を続けて渡る","田んぼに立つ高い研究塔","加古川の鉄橋","高梁川を渡る","福山の芦田川","広島の太田川放水路","筑豊を流れる遠賀川","謎の数字「727」の看板","急に増える赤い瓦の屋根","鳥飼車両基地","阪急が先に走った新幹線の線路","城跡の上の駅・三原"];
-function sideText(s,t){if(LINE==="nippo")return s==="A"?"左の窓（海側）":s==="E"?"右の窓（山側）":"豆知識";if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=s==="A"?"左の窓":"右の窓";
+function sideText(s,t){if(LINE==="nippo")return s==="A"?"左の窓（海側）":s==="E"?"右の窓（山側）":"豆知識";if(s==="T")return "トンネル";if(s!=="A"&&s!=="E")return LOOK.includes(t)?"ご当地の豆知識":"ご当地の豆知識（窓からは見えません）";const w=LR[s]+"の窓";
  if(!myseat)return w+(s==="A"?"（A席側）":"（E席側）");
  return ("ABC".includes(myseat)?s==="A":s==="E")?`${w}（あなたの側）`:`${w}（反対側）`}
 const stopped=new Set(),passed=new Set();
@@ -169,10 +172,11 @@ $("pos").oninput=e=>{dkm=e.target.value/1000*END;spoken.clear();render(dkm,LINE=
 $("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"⏸ 一時停止":"▶ 再開"};
 $("gps").onclick=()=>{stop();mode="gps";$("gps").classList.add("on");awake();
  if(!navigator.geolocation){$("status").textContent="この端末では位置情報が使えません";return}
- $("status").textContent="位置を取得中…";
+ $("status").textContent="位置を取得中…";let base=0;
  watch=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>2000)return;const r=project([p.coords.latitude,p.coords.longitude]);
   if(r.off>5){fix=null;clearView();$("status").textContent=`路線から約${Math.round(r.off)}km離れています（体験モードをお試しください）`;return}
   const now=Date.now();let v=p.coords.speed!=null?p.coords.speed*3.6:(fix?(r.km-fix.km)/((now-fix.t)/3600000):0);
+  if(LINE==="shin"){if(!base)base=r.km;else if(Math.abs(v)>60&&base-r.km>1.5){location.replace("./?line=shin&dir="+(UP?"down":"up"));return}else if(r.km>base)base=r.km}
   detect(r.km,v);$("train").textContent="列車："+trainGuess();fix={lat:p.coords.latitude,lon:p.coords.longitude,km:r.km,t:now,v:Math.max(0,Math.min(320,v))}},
   e=>{$("status").textContent=e.code===1?"位置情報が許可されていません。端末の設定で許可してください":"GPSを受信できません"},{enableHighAccuracy:true,maximumAge:1000});
  timer=setInterval(()=>{if(!fix)return;const age=(Date.now()-fix.t)/1000;
@@ -217,6 +221,9 @@ if("serviceWorker"in navigator&&window.isSecureContext)navigator.serviceWorker.r
 // 開いたらすぐGPSで始める（体験ボタンを押すと切り替わる）
 $("gps").onclick();
 // 路線の切り替え
-$("l_shin").classList.toggle("on",LINE==="shin");$("l_nippo").classList.toggle("on",LINE==="nippo");
-for(const k of ["shin","nippo"])$("l_"+k).onclick=()=>{location.href="./?line="+k};
+$("l_shin").classList.toggle("on",LINE==="shin"&&!UP);$("l_up").classList.toggle("on",UP);$("l_nippo").classList.toggle("on",LINE==="nippo");
+$("l_shin").onclick=()=>{location.href="./?line=shin&dir=down"};$("l_up").onclick=()=>{location.href="./?line=shin&dir=up"};$("l_nippo").onclick=()=>{location.href="./?line=nippo"};
+if(UP){document.querySelector("header span").textContent="博多 → 名古屋（試作）";$("status").textContent="進行方向の左側がE席、右側がA席です。";
+ const sp=$("route").querySelectorAll("span");[["博多"],["広島","33%"],["新大阪","76%"],["名古屋"]].forEach(([n,x],i)=>{sp[i].textContent=n;if(x)sp[i].style.left=x});
+ for(const o of $("myseat").options)if(o.value)o.textContent=o.textContent.replace(/左|右/,c=>c==="左"?"右":"左")}
 if(LINE==="nippo")document.querySelector("header span").textContent="日豊本線 小倉 → 行橋";
