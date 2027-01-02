@@ -10,7 +10,7 @@ if(API){
  const send=async o=>{const r=await fetch(API,{method:"POST",body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.error);return j};
  const flip=s=>s==="R"?"L":"R";
  function draw(){
-  const km=nowKm(),view=UP?posts.map(p=>({...p,km:END-p.km,side:flip(p.side)})):posts;
+  const km=nowKm(),view=posts.map(p=>({...p,km:+p.lat?project([+p.lat,+p.lon]).km:UP?END-p.km:+p.km,side:UP?flip(p.side):p.side}));
   const list=(km==null?[...view].reverse():view.filter(p=>p.km>km-1).sort((a,b)=>a.km-b.km)).slice(0,12);
   $("plist").innerHTML=list.map(p=>{const d=km==null?null:p.km-km,side=p.side==="R"?"右の窓":"左の窓";
    return `<figure class="post" data-id="${esc(p.id)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(p.file)}&sz=w800" loading="lazy" referrerpolicy="no-referrer" alt="投稿された写真"><figcaption><b>${d==null?side:d>0.5?`あと約${d<10?d.toFixed(1):Math.round(d)}km・${side}`:`このあたり・${side}`}</b>

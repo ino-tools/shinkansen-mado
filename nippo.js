@@ -3,7 +3,7 @@ const LINE=(()=>{let v=new URLSearchParams(location.search).get("line");try{if(v
 if(LINE==="nippo"){
  const set=(a,b)=>a.splice(0,a.length,...b);
  const stations=[["小倉",33.8867,130.8827],["西小倉",33.8886,130.8739],["南小倉",33.8704,130.8735],["城野",33.8582,130.8863],["安部山公園",33.8440,130.9041],["下曽根",33.8324,130.9348],["朽網",33.8073,130.9551],["苅田",33.7762,130.9798],["小波瀬西工大前",33.7530,130.9719],["行橋",33.7286,130.9703]];
- set(STATIONS,stations.map(s=>[...s,""]));set(ROUTE,stations.map(s=>[s[1],s[2]]));set(TUNNELS,[]);set(FAMOUS,[]);
+ set(STATIONS,stations.map(s=>[...s,""]));set(ROUTE,TRACK_NIPPO);set(TUNNELS,[]);set(FAMOUS,[]);
  const W="https://ja.wikipedia.org/wiki/";
  set(SPOTS,[
   {p:[33.8878,130.8780],e:[33.8886,130.8739],s:"",t:"紫川を渡る",b:"小倉を出てすぐ渡るのが紫川。小倉の街のまん中を流れて関門海峡へ注ぎます。",u:W+"紫川"},

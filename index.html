@@ -81,10 +81,14 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 @keyframes pulse{0%{box-shadow:0 0 0 2px #0d1b3d,0 0 0 2px #1668ffcc}100%{box-shadow:0 0 0 2px #0d1b3d,0 0 0 18px #1668ff00}}
 #minimap .leaflet-tooltip-pane{z-index:590}
 .st-label{font-weight:700;font-size:12px;padding:1px 6px;color:#0d1b3d}
+#miniall{position:absolute;left:112px;top:4px;z-index:800;padding:6px 10px;font-size:13px;width:auto;min-height:0;background:#fff;color:#0d1b3d;border-radius:8px}
+
+#minimap.far .st-label.minor{display:none}
+.key{display:inline-block;width:22px;height:6px;border-radius:3px;background:#1668ff;vertical-align:middle;margin-right:5px}.key.gone{background:#6b7280}
 </style></head><body>
 <header><h1>車窓ガイド</h1><span>名古屋 → 博多（試作）</span></header>
 <div id="newver" class="card" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
-<div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minikind">地図にする</button><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
+<div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minikind">地図にする</button><button id="miniall">全体を見る</button><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
 <section id="hero">
 <div id="win" aria-hidden="true"></div>
 <div id="side" hidden><b id="arrow"></b><span id="seat"></span></div>
@@ -119,7 +123,7 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <div class="row"><button id="dark">暗くなった（車内を見る）</button><select id="car" aria-label="車両"><option value="">車両形式（任意）</option><option value="S">N700S</option><option value="A">N700A</option></select></div>
 <details class="card"><summary>全部の見どころ</summary><div id="list"></div></details>
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
-<p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
+<p class="m">位置と時間は目安です。線路の位置は国土交通省の国土数値情報（鉄道データ）を加工して作成。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
 </main>
-<script src="leaflet.js"></script><script src="data.js?v=2027.01.02.29"></script><script src="nippo.js?v=2027.01.02.29"></script>
-<script src="app.js?v=2027.01.02.29"></script><script src="photos.js?v=2027.01.02.29"></script></body></html>
+<script src="leaflet.js"></script><script src="data.js?v=2027.01.02.30"></script><script src="track.js?v=2027.01.02.30"></script><script src="nippo.js?v=2027.01.02.30"></script>
+<script src="app.js?v=2027.01.02.30"></script><script src="photos.js?v=2027.01.02.30"></script></body></html>
