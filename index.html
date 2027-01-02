@@ -70,9 +70,21 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 #pform input,#pform select{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font:inherit;font-size:16px;border:1px solid #8886;border-radius:10px;background:var(--card);color:var(--ink)}
 .post{margin:14px 0 0}.post figcaption span{display:block}
 .up .train-ico svg{transform:scaleX(-1)}
+/* 地図は上部に横いっぱい */
+#mini{position:relative;top:auto;left:auto;right:auto;width:auto;max-width:560px;margin:0 8px 8px;z-index:1}
+#minimap{height:240px;isolation:isolate}#minicap{font-size:14px;line-height:1.5;padding:6px 10px}
+#minikind{position:absolute;top:4px;left:4px;z-index:800;padding:6px 10px;font-size:13px;width:auto;min-height:0;background:#fff;color:#0d1b3d;border-radius:8px}
+#minibig{padding:6px 10px;font-size:13px}
+#mini.big{width:auto}#mini.big #minimap{height:62vh}
+.train-ico svg{position:absolute;left:4px;top:0;width:48px;height:24px}.train-ico.local svg{width:44px;height:28px;left:6px;top:-3px}
+.train-ico .here{position:absolute;left:18px;top:28px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#1668ff;border:3px solid #fff;box-shadow:0 0 0 2px #0d1b3d;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 2px #0d1b3d,0 0 0 2px #1668ffcc}100%{box-shadow:0 0 0 2px #0d1b3d,0 0 0 18px #1668ff00}}
+#minimap .leaflet-tooltip-pane{z-index:590}
+.st-label{font-weight:700;font-size:12px;padding:1px 6px;color:#0d1b3d}
 </style></head><body>
 <header><h1>車窓ガイド</h1><span>名古屋 → 博多（試作）</span></header>
 <div id="newver" class="card" hidden><b id="newtext"></b><div class="row"><button id="doupd" class="on">更新する</button></div></div>
+<div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minikind">地図にする</button><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
 <section id="hero">
 <div id="win" aria-hidden="true"></div>
 <div id="side" hidden><b id="arrow"></b><span id="seat"></span></div>
@@ -82,7 +94,6 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <main>
 <div id="tunbox" class="card" hidden></div>
 <div id="inside" class="card" hidden></div>
-<div id="mini" hidden><div id="minimap"></div><div id="minicap"></div><button id="minibig" aria-label="航空写真を大きくする">拡大</button><a id="minig" target="_blank" rel="noopener">Googleの航空写真で開く</a></div>
 <div id="mapbox" class="card" hidden><div id="maptext"></div></div>
 <div id="mina" class="card" hidden><h3>みんなの写真</h3>
 <label class="pbtn">📷 写真を撮って投稿<input id="pfile" type="file" accept="image/*" hidden></label>
@@ -110,5 +121,5 @@ input[type=range]{width:100%;accent-color:var(--ao)}#newver{border:2px solid var
 <details class="card"><summary>車内で気づけること</summary><div id="inlist"></div></details>
 <p class="m">位置と時間は目安です。「出典」がない項目は実車で未確認です。GPSは窓側が安定します。<br><span id="ver"></span> <button id="upd">更新を確認</button></p>
 </main>
-<script src="leaflet.js"></script><script src="data.js?v=2027.01.02.28"></script><script src="nippo.js?v=2027.01.02.28"></script>
-<script src="app.js?v=2027.01.02.28"></script><script src="photos.js?v=2027.01.02.28"></script></body></html>
+<script src="leaflet.js"></script><script src="data.js?v=2027.01.02.29"></script><script src="nippo.js?v=2027.01.02.29"></script>
+<script src="app.js?v=2027.01.02.29"></script><script src="photos.js?v=2027.01.02.29"></script></body></html>

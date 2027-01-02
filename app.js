@@ -1,4 +1,4 @@
-const VER="2027.01.02.28";
+const VER="2027.01.02.29";
 const $=id=>document.getElementById(id);
 const K=Math.cos(34.6*Math.PI/180)*111.32, xy=p=>[p[1]*K,p[0]*111.32];
 const R=ROUTE.map(xy), cum=[0];
@@ -76,26 +76,34 @@ let mapState=null;
 const LOCAL='<svg viewBox="0 0 64 40" width="56" height="35"><path d="M22 8L27 3L32 8M22 3H32" stroke="#14245c" stroke-width="1.8" fill="none"/><g fill="#3b4252"><circle cx="13" cy="34" r="4"/><circle cx="23" cy="34" r="4"/><circle cx="43" cy="34" r="4"/><circle cx="53" cy="34" r="4"/></g><path d="M4 9H53Q58 9 59 14L61 31Q61 33 58 33H4Q3 33 3 31V11Q3 9 4 9Z" fill="#dfe4ea" stroke="#14245c" stroke-width="2.6" stroke-linejoin="round"/><path d="M48 10.5H53Q56.5 10.5 57.5 14.5L59.5 31.5H48Z" fill="#d8232f"/><path d="M4.5 25.5H48V29H4.5Z" fill="#d8232f"/><path d="M50 14H55.5L57 22H50Z" fill="#1b2f6b"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.2"><rect x="8" y="14" width="8" height="8" rx="1"/><rect x="19" y="14" width="7" height="9" rx="1"/><rect x="29" y="14" width="7" height="9" rx="1"/><rect x="39" y="14" width="6" height="8" rx="1"/></g><circle cx="55" cy="27" r="2" fill="#ffd23f"/></svg>';
 const TRAIN='<svg viewBox="0 0 80 40" width="68" height="34"><g fill="#3b4252"><circle cx="30" cy="33" r="4"/><circle cx="42" cy="33" r="4"/><circle cx="64" cy="33" r="4"/></g><path d="M3 30C3 26 10 24 20 22C28 20 31 6 46 5L72 5Q77 5 77 11L77 29Q77 33 72 33L12 33Q3 33 3 30Z" fill="#fff" stroke="#14245c" stroke-width="3" stroke-linejoin="round"/><path d="M5 29C22 25 45 23 76 23L76 27C45 27 22 29 7 31Z" fill="#1d5fd1"/><path d="M29 16Q34 9 45 8.5L44 15Q37 18 29 16Z" fill="#1b2f6b"/><path d="M34 12.5Q37 10.5 41 10.5" stroke="#9fd4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#5fb4f0" stroke="#14245c" stroke-width="1.3"><rect x="49" y="11" width="6" height="7" rx="2"/><rect x="58" y="11" width="6" height="7" rx="2"/><rect x="67" y="11" width="6" height="7" rx="2"/></g><ellipse cx="12" cy="27" rx="3.4" ry="1.9" transform="rotate(-18 12 27)" fill="#ffd23f" stroke="#14245c" stroke-width="1"/></svg>';
 // 右上の航空写真（国土地理院）。赤丸が目印、新幹線の絵が今の位置
-let mini,mme,mobj,mline;const miniState={};
+let mini,mme,mobj,mline,tiles;const miniState={};
+let kind="photo";try{kind=localStorage.getItem("mapkind")==="map"?"map":"photo"}catch(e){}
+function setTiles(){if(tiles)tiles.remove();const p=kind==="photo";
+ tiles=L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/"+(p?"seamlessphoto/{z}/{x}/{y}.jpg":"pale/{z}/{x}/{y}.png"),{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
+ $("minikind").textContent=p?"地図にする":"写真にする"}
 // 目印が変わったとき・距離が約6割に縮むたび・点が画面から出るときだけ表示範囲を変える（近づくほど拡大）
 function frame(m,here,o,key,st,zoom){
  const d=o?L.latLng(here).distanceTo(o):0,k=o?key+"/"+Math.floor(Math.log(Math.max(d,300))/Math.log(1.6)):"-";
  if(st.key===k&&m.getBounds().pad(-.05).contains(here))return;st.key=k;
- m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]),{paddingTopLeft:[38,22],paddingBottomRight:[38,30],maxZoom:16,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
+ m._auto=true;if(o)m.fitBounds(L.latLngBounds([here,o]),{paddingTopLeft:[44,64],paddingBottomRight:[44,30],maxZoom:15,animate:false});else m.setView(here,zoom,{animate:false});m._auto=false}
 function miniUpdate(here,target,km){
  const box=$("mini");box.hidden=false;
  const o=target?OBJ[target.t]||target.o||target.p:null;
  if(!mini){mini=L.map("minimap",{zoomSnap:.25,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,attributionControl:true}).setView(here,15);
   mini.attributionControl.setPrefix(false);
-  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:17,attribution:"地理院タイル"}).addTo(mini);
-  L.polyline(ROUTE,{color:"#fff",weight:2,opacity:.8,dashArray:"4 6"}).addTo(mini);
-  mme=L.marker(here,{icon:L.divIcon({className:"train-ico",html:LINE==="nippo"?LOCAL:TRAIN,iconSize:LINE==="nippo"?[56,35]:[68,34]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:7,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:3,dashArray:"4 5"})}
+  setTiles();
+  // 駅名を出して、どこを走っているか分かるようにする
+  for(const st of STATIONS)L.circleMarker([st[1],st[2]],{radius:4,color:"#0d1b3d",weight:2,fillColor:"#fff",fillOpacity:1}).bindTooltip(st[0],{permanent:true,direction:"bottom",className:"st-label"}).addTo(mini);
+  // 青い点が今の位置。電車の絵はその真上に置く
+  mme=L.marker(here,{icon:L.divIcon({className:LINE==="nippo"?"train-ico local":"train-ico",html:(LINE==="nippo"?LOCAL:TRAIN)+'<i class="here"></i>',iconSize:[56,56],iconAnchor:[28,38]}),zIndexOffset:1000}).addTo(mini);mobj=L.circleMarker(here,{radius:8,color:"#fff",weight:3,fillColor:"#d9342b",fillOpacity:1});mline=L.polyline([],{color:"#ffd84d",weight:4,dashArray:"6 6"})}
  mme.setLatLng(here);
  if(o){mobj.setLatLng(o).addTo(mini);mline.setLatLngs([here,o]).addTo(mini)}else{mobj.remove();mline.remove()}
  frame(mini,here,o,target&&target.t,miniState,13);
  const d=target?Math.max(0,target.km-km):0;
- $("minicap").textContent=target?`赤：${target.t}　あと約${d<10?d.toFixed(1):Math.round(d)}km`:"電車の絵：今の位置";
+ const p0=[...ST].reverse().find(s=>s.km<=km+0.3),p1=ST.find(s=>s.km>km+0.3);
+ $("minicap").innerHTML=`<b>青い点がいま</b>：${p1?(p0?p0.name+"〜"+p1.name+"の間":p1.name+"の手前"):"終点付近"}`+(target?`<br>赤い点：${esc(target.t)}　${d<0.3?"このあたり":`あと約${d<10?d.toFixed(1):Math.round(d)}km`}`:"");
  const c=o||here;$("minig").href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0]},${c[1]}&zoom=16&basemap=satellite`}
+$("minikind").onclick=()=>{kind=kind==="photo"?"map":"photo";try{localStorage.setItem("mapkind",kind)}catch(e){}setTiles()};
 $("minibig").onclick=()=>{const big=$("mini").classList.toggle("big");$("minibig").textContent=big?"閉じる":"拡大";mini.invalidateSize();miniState.key=null;if(mapState)mapUpdate(...mapState)};
 function mapUpdate(km,target){
  mapState=[km,target];if(!window.L)return;$("mapbox").hidden=false;
@@ -217,7 +225,7 @@ async function update(){const btn=$("doupd");btn.disabled=true;btn.textContent="
  }catch(e){btn.disabled=false;btn.textContent="更新する";$("newtext").textContent="更新できませんでした。電波の良い所でもう一度試してください"}}
 $("upd").onclick=()=>check(true);$("doupd").onclick=update;
 check(false);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check(false)});
-if("serviceWorker"in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&window.isSecureContext&&!location.pathname.includes("/beta/"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 // 開いたらすぐGPSで始める（体験ボタンを押すと切り替わる）
 $("gps").onclick();
 // 路線の切り替え
